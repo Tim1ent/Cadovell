@@ -10,7 +10,7 @@ for(let n=1;n<=12;n++){
  panel.inert=true;panel.dataset.scene=n;panel.innerHTML='<section>'+scenes[n-1]()+'</section>';
  if(n>1)panel.querySelectorAll('img').forEach(el=>{el.decoding='async';el.fetchPriority='low'});main.append(panel);panels.push(panel);mount(panel,n);
 }
-main.insertAdjacentHTML('beforeend','<header><button class="brand">Cadovell</button><nav>'+['随身听','曲库','歌词','声音','外观'].map(s=>'<button>'+s+'</button>').join('')+'</nav><div class="heroActions"><button id="filmLink" aria-label="播放宣传片">▶　宣传片</button><a class="open" href="__INSTALLER__" download>下载 Windows 完整版 ↓</a></div></header><footer><div id="label" role="status"></div><div class="count"><button aria-label="上一屏">←</button><span id="num"></span><div class="track"><div></div></div><span class="muted">12</span><button aria-label="下一屏">→</button></div></footer>');
+main.insertAdjacentHTML('beforeend','<header><button class="brand">Cadovell</button><nav>'+['随身听','曲库','歌词','声音','外观'].map(s=>'<button>'+s+'</button>').join('')+'</nav><div class="heroActions"><button id="filmLink" aria-label="播放宣传片">▶　宣传片</button><a class="open" href="__INSTALLER__" download="Cadovell-Full-x64.exe" title="Windows x64 · 1.17 GB">下载 Windows 完整版 ↓</a></div></header><footer><div id="label" role="status"></div><div class="count"><button aria-label="上一屏">←</button><span id="num"></span><div class="track"><div></div></div><span class="muted">12</span><button aria-label="下一屏">→</button></div></footer>');
 const card=(n,selector)=>panels[n].querySelector(selector);
 function lyricView(host,words=excerpt){
  const root=createRoot(host);

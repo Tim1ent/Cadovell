@@ -278,3 +278,9 @@ main:not(.tall) .frame[data-scene="10"] .place{top:158px!important}
 .tall #inkSample{height:163px}
 
 .tall .heroActions{gap:16px}.tall .heroActions .open{white-space:nowrap;padding-inline:19px;font-size:22px}.heroActions .open{white-space:nowrap}
+
+.heroActions a.open{display:inline-flex;align-items:center;text-decoration:none;transition:transform .18s ease}
+.heroActions a.open:hover{transform:translateY(-2px)}
+.heroActions a.open:active{transform:scale(.97)}
+.heroActions a.open:focus-visible{outline:3px solid var(--r);outline-offset:4px}
+.tall .heroActions a.open{position:relative}.tall .heroActions a.open:after{content:"";position:absolute;inset:-24px 0}

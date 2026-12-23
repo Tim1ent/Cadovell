@@ -35,15 +35,15 @@ beta13/
 *.sqlite*
 *.har
 beta*/
-site/dist/
-site/media/
+app/site/dist/
+app/site/media/
 *.log
 
 beta13-offline/
 beta13-auto/
 .openai/
 beta*/
-site/media/
+app/site/media/
 design/qa/
 *.zip
 *.exe

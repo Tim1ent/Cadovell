@@ -2,13 +2,13 @@
 
 ## 首次配置
 
-当前更新源未启用。内部测试可保留 release.json 的 repo 为空。不要把测试仓库地址用于正式分发。
+在 app 目录下执行命令。当前更新源为 Tim1ent/Cadovell。内部测试可保留 release.json 的 repo 为空。不要把测试仓库地址用于正式分发。
 
 - 推荐在正式打包前将 repo 设为实际公开仓库的「用户名/仓库名」，并保持 onlineEngines 为 false。打包后会把地址写入程序。使用者不需要 GitHub 账号或令牌。
 - 已分发的无源 Beta 14 也支持后续启用。在原签名电脑上执行下列命令，将示例参数替换成真实仓库。把生成的 cadovell-source.json 提供给使用者，在托盘「检查更新 → 导入更新源」选中该文件。客户端会校验签名并显示目标仓库，用户确认后才会连接。仅需导入一次。
 
 ~~~powershell
-./release-tools/sign-update.ps1 -Assets ../assets -SourceRepo 'OWNER/Cadovell'
+./release-tools/sign-update.ps1 -Assets ../../assets -SourceRepo 'OWNER/Cadovell'
 ~~~
 
 ## 每次发版

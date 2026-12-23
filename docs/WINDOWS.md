@@ -21,6 +21,7 @@
 使用 Windows x64、PowerShell 7、Node.js 24、.NET 9 SDK 或兼容 SDK。前端和单元测试不需要模型。
 
 ~~~powershell
+Set-Location app
 npm.cmd ci
 npm.cmd test
 npm.cmd run dev
@@ -35,7 +36,7 @@ npm.cmd run build:site
 node site/preview.cjs 4186
 ~~~
 
-输出位于 beta14-auto。介绍页只监听 127.0.0.1。未提供 site/media 时构建简洁下载页，有完整演示素材时构建交互站。可用 CADOVELL_INSTALLER 指定本地完整安装包路径。仓库名配置见 [发布说明](RELEASE.md)。
+输出位于 beta14-auto。介绍页只监听 127.0.0.1。从仓库根目录执行 git restore --source=origin/gh-pages --worktree -- media 可取回演示资源，移至 app/site/media 后重新构建。未提供 site/media 时构建简洁下载页，有完整演示素材时构建交互站。可用 CADOVELL_INSTALLER 指定本地完整安装包路径。仓库名配置见 [发布说明](RELEASE.md)。
 
 ## 安装与升级
 

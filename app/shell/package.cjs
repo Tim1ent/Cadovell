@@ -13,7 +13,7 @@ if(offline){
  try{for(let n;(n=fs.readSync(fd,buf));)hash.update(buf.subarray(0,n))}finally{fs.closeSync(fd)}
  if(hash.digest('hex')!==pack.sha256)throw Error('组件包校验失败')
 }
-const extra=[{from:path.join(root,'public/licenses'),to:'licenses'},...['THIRD_PARTY_NOTICES.md','PRIVACY.md','LICENSE'].map(name=>({from:path.join(root,name),to:name})),{from:path.join(root,'stage/engines'),to:'engines',filter:['Cadovell-CPU-win64-01.zip']}]
+const extra=[{from:path.join(root,'public/licenses'),to:'licenses'},...['THIRD_PARTY_NOTICES.md','PRIVACY.md','LICENSE'].map(name=>({from:path.resolve(root,'..',name==='LICENSE'?'':'docs',name),to:name})),{from:path.join(root,'stage/engines'),to:'engines',filter:['Cadovell-CPU-win64-01.zip']}]
 build({projectDir:__dirname,targets:Platform.WINDOWS.createTarget(['nsis'],Arch.x64),publish:'never',config:{
  appId:'com.cadovell.player',productName:'Cadovell',electronVersion:require('electron/package.json').version,
  electronDist:path.resolve(__dirname,'node_modules/electron/dist'),
