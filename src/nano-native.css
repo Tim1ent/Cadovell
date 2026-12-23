@@ -1,0 +1,98 @@
+/* Screen composition measured from the supplied nano 5 video. Existing case
+   imagery is retained; native UI uses its 240 x 376 logical LCD dimensions. */
+.lcd-viewport.nano-native{width:240px;height:376px;transform:translate(-50%,-50%) scale(.9575,.8719680851);background:#f7f7f7;color:#182124;font-family:Arial,"Microsoft YaHei",sans-serif}
+/* Match the reference LCD aspect without stretching square covers or the case.
+   Reuse the existing black screen surround; portrait and inside lyrics retain
+   their established aperture. 327.86 / 376 is the uniform native LCD scale. */
+.landscape .screen-aperture:has(.nano-native){left:15.1212766%;width:69.7574468%}
+.landscape .lcd-viewport.nano-native{width:376px;height:240px;transform:translate(-50%,-50%) rotate(90deg) scale(.8719680851)}
+.native-battery{display:inline-flex;align-items:center;justify-content:center;width:24px;height:12px;flex-shrink:0}
+.native-battery img{display:block;width:24px;height:12px;object-fit:fill}
+.native-battery .battery-dark{display:none}
+.now-theme .native-battery .battery-light{display:none}
+/* The video crop includes its photographed status-bar backdrop. Suppress that
+   luminance range and screen-composite the retained battery into the live bar. */
+.now-theme .native-battery .battery-dark{display:block;filter:grayscale(1) brightness(.58) contrast(10);mix-blend-mode:screen}
+.nano-native .status-bar{height:20px;background:linear-gradient(#f8f8f8,#c8c8c8);color:#263239;border-color:#afafaf;box-shadow:inset 0 1px #fff;font-size:11px;font-weight:500;letter-spacing:-.1px}
+.nano-native .status-right{color:#1871ce;gap:3px}
+.nano-native .status-right>svg:last-child{color:#4aaf3b}
+.nano-native .cover-flow{background:#f7f7f7;background-image:linear-gradient(#fafafa,#e8e8e8)}
+.nano-native .cover-perspective{perspective:550px;perspective-origin:50% 45%}
+.nano-native .flow-cover{-webkit-box-reflect:below 1px linear-gradient(transparent 30%,#0004);box-shadow:0 1px 2px #172c4b30}
+.nano-native .flow-cover:not(.selected){filter:brightness(.96)}
+.nano-native .flow-cover.selected{width:128px;height:128px}
+.nano-native .flow-cover{transition:transform .48s cubic-bezier(.22,.8,.22,1),width .3s,height .3s,opacity .3s,visibility .3s}
+.nano-native .album-label{bottom:14px;gap:4px;color:#152239}
+.nano-native .album-label strong{font-size:15px;font-weight:700;letter-spacing:-.15px}
+.nano-native .album-label span{font-size:11px;font-weight:400}
+.lcd-viewport.nano-native.now-theme{background:#242a2d;color:#f3f5fa}
+.nano-native.now-theme .status-bar{background:linear-gradient(#596463,#414c4c);color:#f1f5ee;border-bottom:0;box-shadow:none}
+.nano-native.now-theme .status-right,.nano-native.now-theme .status-right>svg:last-child{color:#e7eee7}
+.nano-native .now-playing{height:356px;padding:0;display:flex;flex-direction:column;align-items:center}
+.nano-native .song-label{order:-1;width:100%;height:68px;flex-shrink:0;padding:2px 8px 8px;gap:2px;background:linear-gradient(#414c4c,#242a2d)}
+.nano-native .song-label strong{font-size:17px;line-height:1.15;font-weight:700}
+.nano-native .song-label>span{font-size:12px;line-height:1.15;font-weight:700;color:#e4e9e8}
+.nano-native .song-label .native-album{font-size:11px}
+.nano-native .song-label .song-source-state{font-size:9px;color:#d6bd89}
+.nano-native .song-label:has(.song-source-state:not(:empty)){height:82px}
+.nano-native .now-artwork{width:240px;height:240px;flex-shrink:0;background:linear-gradient(#9caaab,#293236);-webkit-box-reflect:below 0 linear-gradient(transparent 65%,#0002)}
+.nano-native .playback-strip{position:absolute;left:10px;right:10px;bottom:13px;height:22px;gap:5px}
+.nano-native .playback-strip input::-webkit-slider-runnable-track{height:7px;border:1px solid #b0bbc2;background:linear-gradient(to right,#0589eb 0 var(--fill),#e3e9ed var(--fill) 100%)}
+.nano-native .playback-strip input::-webkit-slider-thumb{width:2px;height:5px;margin-top:0;border-radius:0;background:#d5e8fa}
+.nano-native .playback-strip input::-moz-range-progress{background:#4997f0}
+.nano-native .playback-strip input::-moz-range-track{background:#718297}
+.nano-native .volume-strip{gap:7px}
+.nano-native .volume-strip>svg{color:#d3e1f5;flex-shrink:0}
+.nano-native .control-caption{bottom:0;color:#9fb4cc;font-size:8px}
+.landscape .nano-native .now-playing {
+  height: calc(100% - 20px);
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px 42px;
+}
+.landscape .nano-native .now-artwork {
+  width: 156px;
+  height: 156px;
+  -webkit-box-reflect: none;
+}
+.landscape .nano-native .song-label {
+  order: 0;
+  min-width: 0;
+  height: auto;
+  align-items: flex-start;
+  padding: 0;
+  gap: 4px;
+  background: transparent;
+}
+.landscape .nano-native .song-label strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nano-native .device-menu{background:#f7f7f7}
+.nano-native .native-main-menu{height:279px;padding-top:0;background:#f7f7f7;overflow:hidden}
+.nano-native .native-main-menu button{height:31px;font-size:17px;font-weight:400;padding-left:7px;border:0;color:#26363f}
+.nano-native .native-main-menu button.highlight{color:#fff;font-weight:700;background:linear-gradient(#21aff9,#0072d8);border-top:1px solid #6cc8fa;border-bottom:1px solid #0058b5}
+.nano-native .native-main-menu[data-expanded=true]{overflow-y:auto;overscroll-behavior:contain}
+.nano-native .native-main-menu button[data-playlist-child]{padding-left:19px;font-size:14px}
+.nano-native .native-menu-preview{position:absolute;left:0;right:0;bottom:0;height:77px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#f5fcff;background:linear-gradient(#98b8d5,#5883a9);font-size:13px;font-weight:700;border-top:1px solid #426c95}
+.nano-native[data-screen=menu] .status-bar>span:first-of-type,.nano-native[data-screen=songs] .status-bar>span:first-of-type,.nano-native[data-screen=settings] .status-bar>span:first-of-type{position:absolute;left:7px}
+.nano-native[data-screen=menu] .status-bar .status-right>svg:first-child{visibility:hidden}
+.native-cover-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#aababc,#273237);color:#b9dbfa}
+.native-cover-placeholder>svg{width:65%;height:65%;filter:drop-shadow(0 1px 1px #17252d80)}
+.nano-native .now-playing:has(.native-cover-placeholder){background:linear-gradient(#b5c5c7 18%,#111a21)}
+.nano-native .now-artwork:has(.native-cover-placeholder){background:transparent;-webkit-box-reflect:none}
+.nano-native .now-artwork .native-cover-placeholder{background:transparent}
+@media(prefers-reduced-motion:reduce){.lcd-viewport.nano-native,.nano-native .flow-cover,.nano-native .now-playing,.nano-native .now-artwork img{transition:none!important;animation:none!important}}
+.empty-player{position:absolute;inset:20px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f7f7f7;color:#68727c}
+.empty-player button{font:inherit;font-size:15px;color:#26363f;padding:10px 20px;border:1px solid #bbc3c9;border-radius:4px;background:transparent}
+.empty-player button:hover{background:#e9ecee}
+.page-tools button:disabled{opacity:.3;cursor:default}
+.landscape .nano-native .native-main-menu{height:calc(100% - 20px);overflow-y:auto}
+.landscape .nano-native .native-menu-preview{display:none}
+.landscape .nano-native .song-label{text-align:left}
+.landscape .nano-native .song-label>span{max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}

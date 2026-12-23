@@ -1,0 +1,13 @@
+.web-accounts>strong{margin-bottom:8px}
+.web-library{border-bottom:1px solid var(--line,#555);padding:2px 0}
+.web-library-title{display:flex;align-items:center;gap:12px;min-height:36px}
+.web-library-title strong{flex:1;min-width:0}
+.web-library-title button{border:0;background:none;padding:9px 0;cursor:pointer;font-size:11px;color:inherit}
+.web-library-title button:hover{text-decoration:underline;text-underline-offset:4px}
+.web-library-qr{display:grid;justify-items:center;gap:8px;margin:12px 0 14px}
+.web-library-qr img{width:168px;max-width:100%;height:auto;padding:10px;background:#fff;border-radius:8px}
+.web-library-qr button{min-height:36px;color:inherit;cursor:pointer}
+.ipod-playlist-select{width:100%;min-height:26px;padding:3px 8px;font:inherit;color:#17212a;background:#edf1f4;border:0;border-bottom:1px solid #c6d0da}
+.web-library p{font-size:11px;line-height:1.6;color:var(--muted,#999);margin:4px 0 10px}
+.web-library .netease-playlists,.web-library .netease-song-list{padding-right:6px;margin-bottom:10px}
+.web-library .netease-search{display:block;margin:4px 0}

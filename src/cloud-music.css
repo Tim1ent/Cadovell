@@ -1,0 +1,245 @@
+.cloud-import {
+  border-bottom: 1px solid #dbe0d8;
+  padding-bottom: 19px;
+  margin-bottom: 19px;
+}
+.lyric-calibration {
+  border-top: 1px solid #dbe0d8;
+  margin-top: 19px;
+  padding-top: 17px;
+}
+.local-alignment {
+  border-top: 1px solid #dbe0d8;
+  margin-top: 19px;
+  padding-top: 17px;
+}
+.lyric-advanced { margin-top: 18px; font-size: 11px; color: #46686b; }
+.lyric-advanced > summary { cursor:pointer; padding:12px 0; }
+.local-alignment .panel-footnote { margin: 9px 0 12px; }
+.alignment-action {
+  width: 100%; min-height: 44px; border: 1px solid #ced9d5;
+  border-radius: 4px; color: #46686b; font-size: 11px;
+}
+.alignment-action:disabled { opacity: .5; cursor: default; }
+.local-alignment progress { width: 100%; height: 8px; accent-color: #54798d; margin: 8px 0 12px; }
+.alignment-status { font-size: 11px; line-height: 1.8; color: #46686b; margin: 10px 0; }
+.alignment-download-source { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; margin: 10px 0 12px; }
+.alignment-download-source select { max-width: 64%; min-height: 36px; padding: 0 8px; border: 1px solid #ced9d5; border-radius: 4px; background: transparent; color: #46686b; font: inherit; }
+.local-alignment .lyrics-refetch { margin-top: 8px; }
+.lyric-calibration output {
+  font-size: 10px;
+  color: #5a746f;
+}
+.lyric-calibration > input {
+  width: 100%;
+  height: 30px;
+  margin: 10px 0 4px;
+  accent-color: #54798d;
+  cursor: pointer;
+}
+.lyric-calibration-actions {
+  display: flex;
+  gap: 7px;
+}
+.lyric-calibration-actions button {
+  flex: 1;
+  min-height: 36px;
+  border: 1px solid #ced9d5;
+  border-radius: 4px;
+  font-size: 10px;
+  color: #46686b;
+}
+@media (max-width: 600px) {
+  .lyric-calibration-actions button,
+  .lyric-calibration > input {
+    min-height: 44px;
+  }
+}
+.lyric-precision {
+  color: #456d6c !important;
+}
+.lyrics-surface[data-timing="line"],
+.lyrics-surface[data-timing="segment"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bbc3c0 transparent;
+}
+.music-lyrics-status {
+  font-size: 10px;
+  line-height: 1.7;
+  color: #657568;
+  margin: -10px 0 17px;
+}
+.lyrics-refetch {
+  font-size: 10px;
+  line-height: 1.7;
+  color: #416b84;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  width: fit-content;
+  min-height: 28px;
+  padding: 0;
+}
+.lyrics-refetch:disabled {
+  opacity: 0.5;
+  text-decoration: none;
+}
+.untimed-lyrics {
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 7px 0;
+}
+.untimed-lyrics summary {
+  cursor: pointer;
+  color: #416b84;
+}
+.untimed-lyrics textarea {
+  font: inherit;
+  margin-top: 8px;
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+  background: #fff;
+  border: 1px solid #d3dbd1;
+  border-radius: 4px;
+  padding: 9px;
+  color: #35463d;
+}
+.untimed-lyrics p {
+  font-size: 10px;
+  color: #687165;
+  margin-top: 6px;
+}
+.inside-source-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 28px;
+  font-size: 8px;
+  line-height: 1.4;
+  color: #4b6057;
+  letter-spacing: 0.06em;
+}
+.cloud-link-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0 9px;
+  padding: 0 11px;
+  border: 1px solid #ced6cd;
+  border-radius: 5px;
+  min-height: 44px;
+  color: #69776c;
+  background: #fff;
+}
+.cloud-link-field:focus-within {
+  outline: 2px solid #80a4bd;
+  outline-offset: 2px;
+}
+.cloud-link-field input {
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #263c38;
+  min-width: 0;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  background: none;
+  outline: none;
+}
+.cloud-link-field input::placeholder {
+  color: #7b847b;
+}
+.cloud-link-field svg {
+  flex-shrink: 0;
+}
+.cloud-submit {
+  margin: 0;
+  width: 100%;
+  min-height: 42px;
+}
+.cloud-submit:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.cloud-error {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #963b32;
+  margin: 12px 0 0;
+}
+.cloud-spinner {
+  animation: cloud-spin 1s linear infinite;
+}
+@keyframes cloud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cloud-source {
+  padding: 0 0 17px;
+  margin-top: 0;
+}
+.cloud-source-state {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #5d6b63;
+  margin: 10px 0 13px;
+  overflow-wrap: anywhere;
+}
+.cloud-actions {
+  display: flex;
+  gap: 8px;
+}
+.cloud-actions button,
+.cloud-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-height: 39px;
+  border: 1px solid #cbd7d6;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #385b6f;
+  text-decoration: none;
+  background: #eef2f2;
+}
+.cloud-actions a {
+  background: none;
+  color: #50605b;
+}
+.cloud-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.cloud-bind,
+.cloud-remove {
+  font-size: 10px;
+  line-height: 1.7;
+  padding: 0;
+  margin-top: 13px;
+  min-height: 28px;
+  color: #506968;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cloud-remove {
+  float: right;
+  text-decoration: none;
+  color: #7b6c66;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud-spinner {
+    animation-duration: 3s;
+  }
+}
+@media (max-width: 600px) {
+  .cloud-link-field input {
+    font-size: 16px;
+  }
+}

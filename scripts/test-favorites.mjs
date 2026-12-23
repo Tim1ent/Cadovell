@@ -1,0 +1,31 @@
+import {chromium,expect} from '@playwright/test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+const out='design/qa/favorites';await fs.mkdir(out,{recursive:true});const b=await chromium.launch({channel:'msedge',headless:true}),c=await b.newContext({viewport:{width:1440,height:1000}});
+await c.route('**/api/netease/status',r=>r.fulfill({json:{available:true,loggedIn:false,sync:{stage:'idle'}}}));
+const p=await c.newPage(),checks=[],errors=[];p.on('pageerror',e=>errors.push(e.message));const check=async(name,fn)=>{await fn();checks.push(name);console.log('PASS '+name);};
+const audio=p.locator('main>audio'),songs=p.locator('.device-menu .song-select');
+async function menu(name){await p.locator('.wheel-menu').click();await p.locator('.device-menu').getByRole('button',{name,exact:true}).click();}
+try{
+ await p.goto('http://127.0.0.1:4174/');await p.getByRole('button',{name:'竖起播放器',exact:true}).click();await p.waitForTimeout(900);await p.getByRole('button',{name:'播放器设置',exact:true}).click();await p.getByRole('tab',{name:'歌词',exact:true}).click();
+ await check('eight distinct font choices share favorites between ordinary and enlarged selectors',async()=>{
+  const normal=p.getByLabel('歌词字体样式',{exact:true}),large=p.getByLabel('放大词字体',{exact:true});await expect(normal.locator('option[value="fusion-pixel-8"]')).toHaveCount(1);await normal.selectOption('condensed');await p.getByRole('button',{name:'收藏普通字体 Anton · 窄体海报',exact:true}).click();await expect(normal.locator('optgroup').first()).toHaveAttribute('label','我的收藏');await large.selectOption('condensed');await expect(p.getByRole('button',{name:'取消收藏放大词字体 Anton · 窄体海报',exact:true})).toHaveAttribute('aria-pressed','true');await normal.selectOption('serif');await p.getByRole('button',{name:'收藏普通字体 书刊衬线',exact:true}).click();await p.screenshot({path:out+'/01-font-favorites.png'});
+ });
+ await check('favorites survive reload, removing one font updates both selectors, and actual lyric font changes',async()=>{
+  await p.reload();await p.getByRole('button',{name:'播放器设置',exact:true}).click();await p.getByRole('tab',{name:'歌词',exact:true}).click();await expect(p.getByLabel('歌词字体样式',{exact:true})).toHaveValue('serif');await expect(p.getByLabel('歌词字体样式',{exact:true}).locator('optgroup[label="我的收藏"] option')).toHaveCount(2);
+  await p.getByRole('button',{name:'取消收藏放大词字体 Anton · 窄体海报',exact:true}).click();await expect(p.getByLabel('歌词字体样式',{exact:true}).locator('optgroup[label="我的收藏"] option')).toHaveCount(1);await p.getByLabel('歌词字体样式',{exact:true}).selectOption('condensed');await p.getByRole('button',{name:'显示歌词开关',exact:true}).click();await expect(p.locator('.page-lyrics')).toBeVisible();await expect.poll(()=>p.locator('.page-lyrics').evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Anton');await p.screenshot({path:out+'/02-condensed-lyrics.png'});await p.keyboard.press('Escape');await p.getByRole('button',{name:'隐藏歌词',exact:true}).click();
+ });
+ await check('song hearts do not interrupt audio and favorites open as a real iPod collection',async()=>{
+  const src=await audio.getAttribute('src');await p.getByRole('button',{name:'收藏当前歌曲',exact:true}).click();await expect(p.getByRole('button',{name:'取消收藏当前歌曲',exact:true})).toHaveAttribute('aria-pressed','true');assert.equal(await audio.getAttribute('src'),src);assert.equal(await audio.evaluate(a=>a.paused),true);
+  await menu('音乐');await p.getByRole('button',{name:'收藏 Quiet Water',exact:true}).click();await menu('我的收藏');await expect(songs).toHaveText(['Quiet Water','Blue Hour']);await p.waitForTimeout(350);await p.screenshot({path:out+'/03-song-favorites.png'});
+  await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowUp');await p.locator('.wheel-center').click();await expect.poll(()=>audio.evaluate(a=>!a.paused&&a.currentTime>.1)).toBe(true);assert.notEqual(await audio.getAttribute('src'),src);
+ });
+ await check('removing a favorite while music plays only changes the saved list, including empty handling',async()=>{
+  const src=await audio.getAttribute('src');await menu('我的收藏');await p.getByRole('button',{name:'取消收藏 Blue Hour',exact:true}).click();await expect(songs).toHaveText(['Quiet Water']);assert.equal(await audio.getAttribute('src'),src);assert.equal(await audio.evaluate(a=>a.paused),false);await p.getByRole('button',{name:'取消收藏 Quiet Water',exact:true}).click();await expect(p.getByText('还没有收藏的歌曲',{exact:true})).toBeVisible();await p.locator('.wheel-center').click();assert.equal(await audio.getAttribute('src'),src);assert.equal(await audio.evaluate(a=>a.paused),false);
+ });
+ await check('song favorites persist independently of playlist metadata without saving audio URLs',async()=>{
+  await p.getByRole('button',{name:'收藏当前歌曲',exact:true}).click();const saved=await p.evaluate(()=>localStorage.getItem('cadovell:song-favorites:v1'));assert.ok(saved.includes('quiet-water'));assert.ok(!/blob:|https:|lyrics|MUSIC_U/.test(saved));await p.reload();await menu('我的收藏');await expect(songs).toHaveText(['Quiet Water']);
+ });
+ await check('phone controls fit, font favorites remain reachable and the native song list is usable',async()=>{
+  const mobile=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});await mobile.route('**/api/netease/status',r=>r.fulfill({json:{available:true,loggedIn:false,sync:{stage:'idle'}}}));const mp=await mobile.newPage();await mp.goto('http://127.0.0.1:4174/');await mp.getByRole('button',{name:'收藏当前歌曲',exact:true}).tap();await mp.locator('.wheel-menu').tap();await mp.locator('.device-menu').getByRole('button',{name:'我的收藏',exact:true}).tap();await expect(mp.locator('.song-select')).toHaveCount(1);await mp.getByRole('button',{name:'播放器设置',exact:true}).tap();await mp.getByRole('tab',{name:'歌词',exact:true}).tap();await mp.getByLabel('歌词字体样式',{exact:true}).selectOption('kai');await mp.getByRole('button',{name:'收藏普通字体 楷书 · 手写',exact:true}).tap();assert.ok(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await mp.screenshot({path:out+'/04-phone-font-favorites.png'});await mobile.close();
+ });
+ assert.deepEqual(errors,[]);await fs.writeFile(out+'/results.json',JSON.stringify({passed:true,checks,errors},null,2));
+}catch(e){await p.screenshot({path:out+'/failure.png'});throw e;}finally{await b.close();}

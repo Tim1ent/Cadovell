@@ -1,0 +1,61 @@
+.netease-account{padding-bottom:24px;margin-bottom:25px;border-bottom:1px solid var(--line,#e6e6e6)}
+.netease-description{font-size:12px;line-height:1.6;color:var(--muted,#777);margin:12px 0 16px}
+.netease-login-state{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 0 0;font-size:11px;line-height:1.6}.netease-login-state p{margin:0;color:var(--muted,#777)}.netease-login-state button{flex-shrink:0;background:transparent;border:0;padding:8px 0;color:inherit;font-size:10px;cursor:pointer}
+.netease-qr{display:grid;justify-items:center;gap:10px;padding:18px 0 8px}.netease-qr img{width:180px;height:180px;background:white;padding:8px;border-radius:8px;image-rendering:pixelated}.netease-qr p{font-size:11px;color:var(--muted,#777);margin:0 0 10px}
+.netease-profile{display:flex;align-items:center;justify-content:space-between;margin:18px 0 14px;gap:10px}.netease-profile>div{display:flex;align-items:center;gap:10px;min-width:0}.netease-profile img{width:34px;height:34px;border-radius:50%;object-fit:cover}.netease-profile span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.netease-account strong{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:1.5}.netease-account small{font-size:10px;color:var(--muted,#777);display:block;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.netease-profile>button,.netease-sync button,.netease-pagination button{display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:50%;cursor:pointer}.netease-account button:disabled{cursor:default;opacity:.4}.netease-account button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.netease-sync{display:flex;align-items:center;justify-content:space-between;font-size:10px;gap:8px;color:var(--muted,#777);padding-bottom:8px}.netease-sync button{width:30px;height:30px}
+.netease-playlists,.netease-song-list{max-height:270px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.netease-playlists>button,.netease-song-list>button{display:flex;align-items:center;text-align:left;gap:10px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line,#eee);background:transparent;color:inherit;cursor:pointer}.netease-playlists>button:hover,.netease-song-list>button:hover{background:color-mix(in srgb,currentColor 5%,transparent)}.netease-playlists>button>span,.netease-song-list>button>span{flex:1;min-width:0}.netease-playlists img,.netease-playlists .netease-cover{width:36px;height:36px;flex:0 0 36px;object-fit:cover;border-radius:3px;background:#ddd}.netease-account svg{flex-shrink:0}
+.netease-back{display:flex;align-items:center;gap:5px;border:0;background:transparent;color:inherit;padding:10px 0;font-size:10px;cursor:pointer}.netease-playlist-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0 8px}.netease-pagination{display:flex;align-items:center;justify-content:space-between;padding-top:12px;font-size:10px}.netease-warning{font-size:11px;line-height:1.6;color:var(--muted,#777);margin:4px 0 10px}
+.netease-song-row{display:flex;align-items:center;gap:3px;border-bottom:1px solid var(--line,#eee)}.netease-song-row>button{border:0;background:transparent;color:inherit;cursor:pointer;min-height:48px}.netease-song-row:hover{background:color-mix(in srgb,currentColor 4%,transparent)}.netease-song-add{width:30px;flex-shrink:0;display:grid;place-items:center;border-radius:5px;color:#8c978a!important}.netease-song-play{display:flex;align-items:center;gap:6px;flex:1;min-width:0;text-align:left;padding:8px 4px}.netease-song-play>span{min-width:0;flex:1}.netease-song-add:hover{background:#65716812}.netease-song-add:has(svg[data-icon=check]){color:#557260}
+@media(prefers-reduced-motion:reduce){.netease-account *{scroll-behavior:auto}}
+@media(pointer:coarse){.netease-profile>button,.netease-sync button,.netease-pagination button{width:44px;height:44px}.netease-back{min-height:44px}.netease-song-list>button{min-height:48px}}
+
+.netease-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 6px;
+  color: var(--muted, #777);
+}
+.netease-search:focus-within { border-color: currentColor; }
+.netease-account .netease-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink, #222);
+  font: inherit;
+  font-size: 12px;
+}
+.netease-search input::-webkit-search-cancel-button { display: none; }
+.netease-search button,
+.netease-search-status button {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.netease-search button { display: grid; place-items: center; width: 30px; height: 30px; }
+.netease-search-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 2px;
+  color: var(--muted, #777);
+  font-size: 11px;
+}
+.netease-search-status button { font: inherit; text-decoration: underline; }
+@media (pointer: coarse) {
+  .netease-search button { width: 44px; height: 44px; }
+  .netease-account .netease-search input { min-height: 44px; font-size: 16px; }
+}

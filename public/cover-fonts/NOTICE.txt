@@ -1,0 +1,8 @@
+Cadovell cover matching runs on this computer.
+Tesseract.js and Tesseract.js-core: https://github.com/naptha/tesseract.js (Apache 2.0)
+English and Simplified Chinese OCR models: https://github.com/tesseract-ocr/tessdata_fast (Apache 2.0, see core-license.txt)
+Fonts from https://github.com/fontsource/fontsource with accompanying individual licenses.
+Local text detection and recognition: PP-OCRv4 from PaddleOCR (Apache 2.0, see core-license.txt), converted models from @gutenye/ocr-models 1.4.2.
+https://github.com/PaddlePaddle/PaddleOCR
+https://github.com/gutenye/ocr
+ONNX Runtime Web from https://github.com/microsoft/onnxruntime

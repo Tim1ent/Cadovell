@@ -1,0 +1,82 @@
+import {chromium,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+const out='design/qa/vocal-separation';await fs.mkdir(out,{recursive:true});
+await fs.mkdir('.local/uvr5-browser-test',{recursive:true});
+execFileSync('.local/tifa-bin/ffmpeg.exe',['-nostdin','-y','-v','error','-stream_loop','3','-i','.local/recognition-fixture/english.wav','-stream_loop','-1','-i','public/audio/ambient-0.wav','-filter_complex','[0:a]apad=whole_dur=12,volume=0.7[v];[1:a]volume=0.35[m];[v][m]amix=inputs=2:duration=shortest:normalize=0','-t','12','-ac','2','-ar','44100','.local/uvr5-browser-test/authored-mix.wav']);
+const wave=await fs.readFile('.local/uvr5-browser-test/authored-mix.wav');
+const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+const c=await b.newContext({viewport:{width:1440,height:900}}),p=await c.newPage(),errors=[],checks=[];
+p.on('pageerror',e=>errors.push(e.message));
+try{
+  await p.goto('http://127.0.0.1:4174/');
+  await p.getByRole('button',{name:'人声分离',exact:true}).click();
+  await expect(p.getByRole('heading',{name:'人声分离',exact:true})).toBeVisible();
+  await p.getByRole('tab',{name:'音乐',exact:true}).click();
+  await p.getByLabel('选择本地音乐文件').setInputFiles([
+    {name:'Paper Lantern.wav',mimeType:'audio/wav',buffer:wave},
+    {name:'Paper Lantern.lrc',mimeType:'text/plain',buffer:Buffer.from('[00:00]<00:00.20>Silver <00:00.70>paper <00:01.10>lanterns.\n[00:03]<00:03.20>Silver <00:03.70>paper <00:04.10>lanterns.')},
+  ]);
+  await expect(p.locator('.song-label strong')).toHaveText('Paper Lantern',{timeout:15000});
+  await expect.poll(()=>p.locator('main > audio').evaluate(a=>!a.paused&&a.currentSrc.startsWith('blob:')),{timeout:15000}).toBe(true);
+  await p.locator('main > audio').evaluate(a=>a.pause());
+  await p.getByRole('button',{name:'人声分离',exact:true}).click();
+  await p.getByRole('button',{name:'分离当前歌曲',exact:true}).click();
+  await expect(p.getByRole('button',{name:'取消分离',exact:true})).toBeVisible();
+  await p.getByRole('button',{name:'取消分离',exact:true}).click();
+  await expect(p.getByRole('button',{name:'分离当前歌曲',exact:true})).toBeVisible();
+  checks.push('Right toolbar opens separation for the active imported local song; cancellation recovers the UI');
+  await p.getByRole('button',{name:'分离当前歌曲',exact:true}).click();
+  await expect(p.getByRole('button',{name:'取消分离',exact:true})).toBeVisible();
+  await p.screenshot({path:out+'/01-processing.png'});
+  await p.getByRole('button',{name:'关闭音乐收藏',exact:true}).click();
+  await expect(p.locator('.vocal-tool')).toHaveClass(/is-busy/);
+  await expect(p.locator('.vocal-tool')).not.toHaveClass(/is-busy/,{timeout:180000});
+  await p.getByRole('button',{name:'人声分离',exact:true}).click();
+  await expect(p.getByText('分离完成',{exact:true})).toBeVisible();
+  await expect(p.getByLabel('纯人声试听')).toBeVisible();await expect(p.getByLabel('伴奏试听')).toBeVisible();
+  checks.push('Real UVR5 inference completes in background while the panel is closed; both stems return');
+  await p.getByRole('button',{name:'重新分离',exact:true}).click();
+  await expect(p.getByRole('button',{name:'取消分离',exact:true})).toBeVisible();
+  await expect(p.getByRole('button',{name:'重新分离',exact:true})).toBeVisible({timeout:180000});
+  const stems=await p.locator('.vocal-stem audio').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('src')));
+  const finalJob=await (await c.request.get('http://127.0.0.1:4174'+stems[0].replace(/\/vocals$/,''))).json();
+  assert.equal(finalJob.result.cached,false);assert.ok(['cuda','cpu'].includes(finalJob.result.accelerator));
+  checks.push('Explicit re-separation bypasses the private cache and runs the installed model again');
+  const audioBefore=await p.locator('main > audio').evaluate(a=>({src:a.src,time:a.currentTime}));
+  await p.getByLabel('纯人声试听').evaluate(a=>a.play());
+  await expect.poll(()=>p.getByLabel('纯人声试听').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+  assert.equal(await p.locator('main > audio').evaluate(a=>a.paused),true);
+  await p.getByLabel('伴奏试听').evaluate(a=>a.play());assert.equal(await p.getByLabel('纯人声试听').evaluate(a=>a.paused),true);
+  await p.getByLabel('伴奏试听').evaluate(a=>{a.pause();a.currentTime=5;});
+  await expect.poll(()=>p.getByLabel('伴奏试听').evaluate(a=>a.currentTime)).toBeGreaterThanOrEqual(5);
+  const sourceAfter=await p.locator('main > audio').evaluate(a=>a.src);assert.equal(sourceAfter,audioBefore.src);
+  checks.push('Native stem players play and seek; starting one pauses the other and the original without replacing it');
+  const files=[];
+  for(let i=0;i<stems.length;i++){
+    const r=await c.request.get('http://127.0.0.1:4174'+stems[i]);assert.equal(r.status(),200);
+    const data=await r.body();assert.equal(data.toString('ascii',0,4),'RIFF');assert.ok(data.length>100000);files.push(data);
+    await fs.writeFile(`.local/uvr5-browser-test/${i===0?'vocals':'instrumental'}.wav`,data);
+  }
+  assert.notDeepEqual(files[0],files[1]);
+  const part=await c.request.get('http://127.0.0.1:4174'+stems[0],{headers:{range:'bytes=0-43'}});assert.equal(part.status(),206);assert.equal((await part.body()).length,44);
+  const download= p.waitForEvent('download');await p.getByRole('link',{name:'下载纯人声',exact:true}).click();const downloaded=await download;assert.match(downloaded.suggestedFilename(),/\.wav$/);
+  checks.push('Distinct real PCM WAV stems support range requests and file download');
+  await p.getByLabel('纯人声试听').evaluate(a=>a.pause());await p.screenshot({path:out+'/02-desktop.png'});
+  await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const dialog=await p.locator('dialog').boundingBox();assert.ok(dialog.x>=0&&dialog.x+dialog.width<=390);
+  await p.screenshot({path:out+'/03-phone.png'});
+  await p.getByRole('button',{name:'关闭音乐收藏',exact:true}).click();
+  await expect(p.getByLabel('伴奏试听')).not.toBeVisible();
+  assert.ok(await p.locator('audio').evaluateAll(nodes=>nodes.every(a=>a.paused)));
+  await p.getByRole('button',{name:'开启纯净模式'}).click();await expect(p.getByRole('button',{name:'人声分离',exact:true})).toBeHidden();await p.keyboard.press('Escape');
+  checks.push('Mobile results fit without horizontal overflow; closing pauses previews and pure mode hides the new toolbar entry');
+  const unavailable=await b.newContext({viewport:{width:390,height:844}}),q=await unavailable.newPage();let restoreService=false;
+  await q.route('**/api/vocal-separation/status',async route=>{if(!restoreService)return route.fulfill({json:{available:false}});return route.continue();});
+  await q.goto('http://127.0.0.1:4174/');await q.getByRole('button',{name:'人声分离',exact:true}).click();await expect(q.getByRole('button',{name:'重新连接',exact:true})).toBeVisible();restoreService=true;await q.getByRole('button',{name:'重新连接',exact:true}).click();await expect(q.getByRole('button',{name:'分离当前歌曲',exact:true})).toBeEnabled();await unavailable.close();
+  checks.push('Missing local service displays an honest reconnect state and recovers');
+  assert.deepEqual(errors,[]);await fs.writeFile(out+'/results.json',JSON.stringify({passed:true,checks,errors,engine:'uvr5-mdx-main-v1',sample:'12-second authored spoken voice + original ambient demo',stemBytes:files.map(f=>f.length)},null,2));
+  console.log(`${checks.length} vocal-separation browser checks passed (${finalJob.result.accelerator})`);
+}finally{await b.close();}

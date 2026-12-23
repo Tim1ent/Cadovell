@@ -1,0 +1,4 @@
+.cadovell-logo{display:inline-flex;align-items:center;isolation:isolate;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;padding:0;color:inherit;flex-shrink:0;line-height:1}
+.cadovell-logo:active{cursor:grabbing}
+.wordmark.cadovell-logo .elastic-letter{display:inline-block;font:inherit;letter-spacing:inherit;margin:0;opacity:1;transform-origin:50% 70%;will-change:transform}
+.cadovell-logo:focus-visible{outline:1px solid currentColor;outline-offset:6px;border-radius:3px}

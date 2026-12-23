@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eeefec" />
+    <title>Cadovell · 手机预览</title>
+    <script type="module" src="/src/phone-preview.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <span class="brand">Cadovell</span>
+      <span class="page-name">手机预览</span>
+      <a href="./">返回播放器 <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <aside class="controls" aria-labelledby="controls-heading">
+        <p class="eyebrow">VIEWPORT LAB</p>
+        <h1 id="controls-heading">手机模拟器</h1>
+        <p class="intro">直接在手机屏幕内操作 Cadovell。</p>
+        <label class="field" for="device">屏幕尺寸</label>
+        <select id="device">
+          <option value="375,667">小屏 · 375 × 667</option>
+          <option value="390,844" selected>标准 · 390 × 844</option>
+          <option value="430,932">大屏 · 430 × 932</option>
+        </select>
+        <p class="field" id="orientation-label">屏幕方向</p>
+        <div class="segments" role="group" aria-labelledby="orientation-label">
+          <button id="portrait" type="button" aria-pressed="true">竖屏</button>
+          <button id="landscape" type="button" aria-pressed="false">横屏</button>
+        </div>
+        <label class="zoom"><input id="actual-size" type="checkbox" /> 按 100% 显示</label>
+        <p class="note">横竖屏调整的是网页尺寸。要横放 Cadovell 机身，可点播放器右侧的旋转按钮。</p>
+        <p class="note">触屏手势、系统界面和重力感应需在真机验证。</p>
+      </aside>
+      <section class="preview" aria-label="手机屏幕预览">
+        <div class="preview-top">
+          <span class="live"><i aria-hidden="true"></i> 可交互预览</span>
+          <output id="dimensions" aria-live="polite">390 × 844 px</output>
+        </div>
+        <div class="viewport" id="viewport">
+          <div class="stage">
+            <div class="phone">
+              <div class="screen">
+                <iframe title="Cadovell 手机页面" allow="autoplay" width="390" height="844"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

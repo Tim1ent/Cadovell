@@ -1,0 +1,7 @@
+.font-favorites-picker>div{display:flex;align-items:center;gap:7px;min-width:0;max-width:70%}.settings-scroll .font-favorites-picker select{max-width:100%;min-width:0;flex:1;width:180px}.font-favorite{display:grid;place-items:center;width:30px;height:34px;flex-shrink:0;color:#aeb3ba;border-radius:5px}.font-favorite[aria-pressed=true]{color:#e8c2c6}.font-favorite:hover{background:#ffffff0a}.font-favorite:focus-visible{outline:2px solid #d9dce0;outline-offset:2px}.page-tools .song-favorite-tool[aria-pressed=true]{color:#9a5360}
+.nano-native .device-menu .song-menu-row{display:flex;align-items:stretch;min-height:31px}.nano-native .device-menu .song-menu-row>.song-select{flex:1;min-width:0;text-align:left}.nano-native .device-menu .song-menu-row>.song-favorite{width:30px;min-width:30px;flex:0 0 30px;padding:0;justify-content:center}.nano-native .device-menu .song-favorite[aria-pressed=true]:not(.highlight){color:#8e4859}.song-menu-empty{font-size:14px;color:#6f7378;padding:24px 10px;text-align:center;line-height:1.7}.font-favorites-picker>label{flex-shrink:0}
+@media(pointer:coarse){.font-favorite{width:38px;min-height:44px}.font-favorites-picker>div{max-width:73%}}
+.nano-native .device-menu .song-select{color:#26363f;font-weight:400}
+.nano-native .device-menu .song-select.highlight{color:#fff;font-weight:700}
+.nano-native .device-menu .song-favorite:not(.highlight){color:#62717a}
+.nano-native .device-menu .song-favorite[aria-pressed=true]:not(.highlight){color:#8e4859}

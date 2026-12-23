@@ -1,0 +1,43 @@
+/* Approved import concept 3: dark surfaces are scoped to the floating menus. */
+.collection-dialog.floating-settings{color:#eee}
+.floating-settings .settings-window{--ink:#eee;--muted:#a6a9ad;--line:#3b3e42;background:#202123;color:#eee;color-scheme:dark;border:1px solid #37393d;box-shadow:0 18px 44px #1115}
+.floating-settings .settings-scroll{scrollbar-color:#53565b transparent}
+.floating-settings .eyebrow,.floating-settings .section-label>span+span,.floating-settings .panel-footnote,.floating-settings .sound-choice small,.floating-settings .gravity-card p,.floating-settings .manual-rotate,.floating-settings .music-lyrics-status,.floating-settings .alignment-status,.floating-settings .lyric-calibration output{color:#a6a9ad}
+.floating-settings .settings-tabs{border-color:#3b3e42}
+.floating-settings .settings-tabs button{color:#a6a9ad}
+.floating-settings .settings-tabs button:hover,.floating-settings .settings-tabs button[aria-selected=true]{color:#f1f2f4}
+.floating-settings .settings-tabs button[aria-selected=true]{border-color:#d9dce0}
+.floating-settings :is(input,select,textarea){color:#eee;background-color:#292b2e;border-color:#50545a;accent-color:#d9dce0}
+.floating-settings input::placeholder,.floating-settings textarea::placeholder{color:#9ca1a7}
+.floating-settings :is(.import-button,.cloud-link-field,.shortcut-input,.sound-choice,.sensor-button,.alignment-action,.alignment-download-source select,.lyric-calibration-actions button,.lyrics-refetch,.lyrics-attach,.lyric-font-picker select,.lyric-offset-control,.lyric-color-picker,.emphasis-manual-controls,.emphasis-search){border-color:#4b4e53;color:#d9dce0}
+.floating-settings :is(.import-button:hover,.sound-choice.selected,.preview-sound:hover,.sensor-button:hover,.shortcut-input:focus){background:#303338;color:#f1f2f4}
+.floating-settings :is(.sound-choice.selected,.finish-options button.selected){border-color:#a0a6ae}
+.floating-settings :is(.preview-sound,.sensor-button,.manual-rotate kbd,.lyric-advanced,.lyrics-refetch,.lyrics-attach){color:#c9cdd2}
+.floating-settings :is(kbd,.shortcut-input){background:#292b2e;border-color:#51555c;color:#d9dce0}
+.floating-settings :is(.current-record,.cloud-import,.lyric-calibration,.local-alignment,.gravity-card){border-color:#3b3e42}
+.floating-settings :is(.cloud-error,.shortcut-error){color:#f2aba3}
+.floating-settings .settings-drag-handle{color:#a3a7ad!important}
+.floating-settings .settings-drag-handle:hover{background:#ffffff0a;color:#eee}
+.floating-settings :focus-visible{outline-color:#d9dce0}
+.floating-settings .netease-song-add{color:#b7bbc1!important}
+.floating-settings .netease-song-add:hover{background:#ffffff0a}
+.floating-settings .netease-song-row:hover{background:#ffffff05}
+.floating-settings .lyric-swatches button[aria-pressed=true]{outline-color:#d9dce0}
+.floating-settings .cloud-link-field{background:#292b2e}
+.floating-settings .cloud-link-field input{background:transparent}
+.floating-settings .cloud-source-state{color:#d1d4d8;font-size:12px;line-height:1.6}
+.floating-settings .cloud-actions a{color:#e2e5e8;border-color:#777e86}
+.floating-settings .cloud-bind{color:#cdd9e4}
+.floating-settings .cloud-remove{color:#e5b9b0}
+.floating-settings .cloud-link-field:focus-within{outline-color:#aeb4bc}
+.floating-settings :is(.lyric-scale-control output,.lyric-word-summary,.dialog-volume output,.collection-note,.vocal-panel,.vocal-secondary,.vocal-stem-heading a,.vocal-credit a){color:#ccd0d5}
+.floating-settings :is(.vocal-intro p,.vocal-track span,.vocal-caption,.vocal-credit,.lyric-word-options button small){color:#a6a9ad}
+.floating-settings :is(.vocal-symbol,.vocal-stem,.lyric-word-options button){background:#292b2e;border-color:#4b4e53;color:#e2e5e8}
+.floating-settings :is(.lyric-word-options button[aria-pressed=true],.lyric-reshuffle:hover){background:#42464c;border-color:#a6aeb8;color:#fff}
+.floating-settings .lyric-word-options button[aria-pressed=true] small{color:#d0d4da}
+.floating-settings :is(.vocal-primary,.preference-row>button.is-on){background:#d9dce0;border-color:#d9dce0;color:#202123}
+.floating-settings .vocal-primary:hover{background:#f1f2f4}
+.floating-settings :is(.lyric-emphasis-settings,.vocal-track){border-color:#3b3e42}
+.floating-settings .vocal-message{color:#f2aba3}
+.floating-settings .lyrics-modes button{border-color:#4b4e53}
+.floating-settings .lyrics-modes button[aria-pressed=true]{background:#d9dce0;border-color:#d9dce0;color:#202123}

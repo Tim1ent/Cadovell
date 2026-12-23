@@ -1,0 +1,20 @@
+.app .page-header .page-tools{position:absolute;top:0;right:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;pointer-events:auto}
+.vocal-controls{display:flex;flex-direction:column;align-items:center;width:70px;flex-shrink:0}
+.app .page-tools .vocal-tool[aria-expanded=true]{opacity:1;background:#68726914}
+.playback-mix{position:relative;display:block;width:70px;height:138px;color:var(--ink);font:11px Arial,sans-serif;margin:8px 0 10px;flex-shrink:0}
+.playback-mix[hidden]{display:none}
+.playback-mix .rubber-segment{width:70px;height:138px;box-shadow:0 2px 12px #00000009}
+.app .page-tools .playback-mix .rubber-segment__item{display:inline-flex;align-items:center;justify-content:center;width:64px;height:44px;min-width:0;min-height:0;padding:0 8px;border-radius:7px;font:12px Arial,sans-serif;background:none;color:var(--rs-ink);opacity:.7;transform:none}
+.playback-mix .rubber-segment__item:hover{background:none;opacity:.9}
+.playback-mix .rubber-segment__item[data-pressed]{transform:scale(.96)}
+.app .page-tools .playback-mix .rubber-segment__copy{color:var(--rs-ink-active);opacity:1}
+.playback-mix .rubber-segment__item:focus-visible{outline:2px solid #6ba2cb;outline-offset:-3px}
+.playback-mix [aria-busy=true]::after{content:'';width:3px;height:3px;border-radius:50%;background:currentColor;margin-left:3px;animation:mix-pulse 1s infinite}
+.mix-status{position:absolute;right:calc(100% + 12px);top:0;width:max-content;max-width:min(240px,calc(100vw - 120px));margin:0;padding:8px 10px;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 2px 12px #0000000a;font-size:11px;line-height:1.6;overflow-wrap:anywhere;pointer-events:none}
+.mix-bind{display:block;margin-top:4px;pointer-events:auto;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mix-status:empty{display:none}
+.pure-mode .playback-mix{display:none}
+@keyframes mix-pulse{50%{opacity:.2}}
+@media(max-width:899px){.app .page-header{right:12px}.app .page-header .page-tools{gap:2px}}
+@media(max-height:550px){.app .page-header .page-tools{gap:0;max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-width:none}.app .page-tools>button,.vocal-controls>.vocal-tool{height:30px}.mix-status{position:fixed;top:auto;bottom:16px;left:16px;right:100px;width:auto;max-width:260px}}
+@media(prefers-reduced-motion:reduce){.playback-mix [aria-busy=true]::after{animation:none}}

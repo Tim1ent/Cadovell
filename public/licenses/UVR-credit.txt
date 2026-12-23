@@ -1,0 +1,6 @@
+Ultimate Vocal Remover GUI (UVR5)
+Thanks to Anjok07, the UVR developers and model contributors.
+Source https://github.com/Anjok07/ultimatevocalremovergui/tree/a5f88453bfb2b38b05a965bcf67727243e0cbf19
+The upstream README describes the GUI code as MIT-licensed.
+Cadovell uses MDX inference code and the UVR-MDX-NET Main model.
+This attribution is not a license grant for model weights.

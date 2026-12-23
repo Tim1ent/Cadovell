@@ -1,0 +1,38 @@
+import {chromium,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const out='design/qa/lyric-content';await fs.mkdir(out,{recursive:true});
+const legal='版权声明：未经著作权人书面许可，任何人不得以任何形式使用。';
+const lrc=`[00:00]<00:01>silver <00:02>paper <00:03>lanterns.\n[00:30]<00:30>版权声明：<00:31>未经著作权人<00:32>书面许可，\n[00:33]<00:33>任何人不得以任何<00:34>形式使用本作品`;
+const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+const c=await b.newContext({viewport:{width:1440,height:900}}),p=await c.newPage(),errors=[],checks=[];
+p.on('pageerror',e=>errors.push(e.message));
+try{
+ await p.goto('http://127.0.0.1:4174/#import');
+ await p.getByLabel('选择本地音乐文件').setInputFiles([{name:'Original lyric sample.wav',mimeType:'audio/wav',buffer:await fs.readFile('public/audio/ambient-0.wav')},{name:'Original lyric sample.lrc',mimeType:'text/plain',buffer:Buffer.from(lrc)}]);
+ await expect(p.locator('.song-label strong')).toHaveText('Original lyric sample');
+ await expect.poll(()=>p.locator('main > audio').evaluate(a=>a.currentSrc.startsWith('blob:')&&!a.paused)).toBe(true);
+ await p.locator('main > audio').evaluate(a=>{a.pause();a.currentTime=40;});
+ await expect(p.locator('.lyric-word')).toHaveText(['silver','paper','lanterns.']);
+ assert.doesNotMatch(await p.locator('.lyrics-surface').innerText(),/版权|著作权|许可|任何人/);
+ await expect(p.locator('.notice')).not.toHaveClass(/visible/);await p.screenshot({path:out+'/01-local-tail.png'});
+ checks.push('A real local import with enhanced LRC displays only the authored sung words when seeking past legal footer times');
+ const json=JSON.stringify({words:[['silver',1,1.5,true],['paper',2,2.5,false],['lanterns.',3,3.5,false],['版权声明：',null,null,true],['未经著作权人',30,31,true],['书面许可，',31,32,false],['任何人不得以任何',33,34,true],['形式使用本作品',34,35,true]]});
+ const saved={provider:'netease',remoteId:'123',title:'Saved Original',artist:'Authored fixture',autoLyrics:false,lyricsSource:{origin:'aligned',format:'json',engine:'tifa-native-v1',text:json,referenceSource:{origin:'netease',format:'lrc',text:`[00:01]silver paper lanterns.\n[00:30]${legal}`}}};
+ const d=await b.newContext({viewport:{width:1440,height:900}});await d.addInitScript(track=>{localStorage.setItem('pocket:preferences',JSON.stringify({lyricsEnabled:true,lyricsMode:'left'}));localStorage.setItem('pocket:remote-tracks',JSON.stringify([track]));},saved);
+ const q=await d.newPage();q.on('pageerror',e=>errors.push(e.message));
+ await q.route('**/api/music/resolve',route=>route.fulfill({json:{status:'ready',src:'/audio/ambient-0.wav'}}));
+ await q.goto('http://127.0.0.1:4174/');
+ for(let n=0;n<4;n++)await q.locator('.wheel-next').click();
+ await expect(q.locator('.song-label strong')).toHaveText('Saved Original');
+ await expect.poll(()=>q.locator('main > audio').evaluate(a=>!a.paused)).toBe(true);await q.locator('main > audio').evaluate(a=>{a.pause();a.currentTime=40;});
+ await expect(q.locator('.lyric-word')).toHaveText(['silver','paper','lanterns.']);
+ const stored=await q.evaluate(()=>JSON.parse(localStorage.getItem('pocket:remote-tracks'))[0]);assert.equal(stored.lyricsSource.text,json);assert.ok(stored.lyricsSource.referenceSource.text.includes(legal));
+ await q.screenshot({path:out+'/02-saved-alignment.png'});
+ checks.push('An old saved native alignment, including unresolved legal words, rehydrates without legal captions while retaining original JSON and platform reference');
+ await q.reload();for(let n=0;n<4;n++)await q.locator('.wheel-next').click();await expect(q.locator('.song-label strong')).toHaveText('Saved Original');await q.locator('main > audio').evaluate(a=>{a.pause();a.currentTime=40;});
+ await expect(q.locator('.lyric-word')).toHaveText(['silver','paper','lanterns.']);
+ await q.setViewportSize({width:390,height:844});await q.waitForTimeout(1200);await expect(q.locator('.lyric-word')).toHaveText(['silver','paper','lanterns.']);await q.screenshot({path:out+'/03-phone.png'});
+ checks.push('Reload and internal phone lyrics apply the same cleanup without reimporting or rewriting timestamps');
+ await d.close();assert.deepEqual(errors,[]);await fs.writeFile(out+'/results.json',JSON.stringify({passed:true,checks,errors},null,2));console.log(`${checks.length} legal-footer browser checks passed`);
+}finally{await b.close();}

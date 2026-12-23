@@ -1,0 +1,15 @@
+.click-wheel{perspective:600px;isolation:isolate}
+.wheel-socket,.wheel-face,.wheel-cap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.wheel-socket{background:#22333e;mask:var(--wheel-ring) center/100% 100% no-repeat;opacity:0;transition:opacity 65ms linear}
+.click-wheel[data-feedback=hover] .wheel-socket{opacity:.15}
+.click-wheel[data-feedback=pressed] .wheel-socket{opacity:.55}
+.wheel-face,.wheel-cap{object-fit:fill;filter:brightness(.82) saturate(.85);transition:transform 65ms cubic-bezier(.16,.8,.3,1);transform-origin:center;will-change:transform}
+.wheel-face{transform:translate(var(--wheel-dx,0px),var(--wheel-dy,0px)) translateZ(var(--wheel-z,0px)) rotateX(var(--wheel-rx,0deg)) rotateY(var(--wheel-ry,0deg))}
+.wheel-cap{transform:translateZ(var(--cap-z,0px))}
+.lyrics-active .wheel-face,.lyrics-active .wheel-cap{filter:brightness(.95) saturate(.95)}
+.click-wheel[data-feedback=pressed] .wheel-face,.click-wheel[data-feedback=pressed] .wheel-cap{transition-duration:35ms;transition-timing-function:cubic-bezier(.2,.8,.4,1)}
+.click-wheel[data-key=center] .wheel-socket{opacity:0}
+.click-wheel[data-feedback] button:hover,.click-wheel[data-feedback] button:active{background:none}
+.click-wheel button{z-index:1}
+.click-wheel button:focus-visible{outline:2px solid #74d0f1;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.wheel-face,.wheel-cap,.wheel-socket{transition:none}}

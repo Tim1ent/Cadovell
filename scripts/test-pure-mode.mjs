@@ -1,0 +1,30 @@
+import {chromium,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const out='design/qa/pure-mode';await fs.mkdir(out,{recursive:true});
+const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+const c=await b.newContext({viewport:{width:1440,height:900}});
+await c.route('**/api/netease/status',r=>r.fulfill({json:{available:true,loggedIn:false,sync:{stage:'idle'}}}));
+await c.addInitScript(()=>{if(!localStorage.getItem('pocket:preferences'))localStorage.setItem('pocket:preferences',JSON.stringify({lyricsEnabled:true,lyricsMode:'left'}));});
+const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+try{
+ await p.goto('http://127.0.0.1:4174/#lyrics');await p.waitForTimeout(1200);
+ await p.getByRole('button',{name:'播放器设置',exact:true}).click();await p.getByRole('tab',{name:'歌词',exact:true}).click();
+ await expect(p.getByLabel('歌词字体样式').locator('option[value="fusion-pixel-8"]')).toHaveCount(1);
+ await p.getByLabel('歌词字体样式').selectOption('serif');await p.getByLabel('页面背景颜色').fill('#efe4d3');await p.getByLabel('歌词字体颜色').fill('#354b42');
+ await expect(p.locator('.lyric-palette')).toHaveCount(2);await p.screenshot({path:out+'/01-settings.png'});
+ const before=await p.locator('audio').evaluate(a=>a.currentTime);
+ await p.getByRole('button',{name:'纯净模式开关',exact:true}).click();await expect(p.locator('.page-header')).toBeHidden();await expect(p.locator('dialog')).not.toBeVisible();
+ await p.mouse.move(0,0);await p.waitForTimeout(3000);assert.equal(await p.locator('audio').evaluate(a=>a.currentTime),before);
+ await p.locator('.wheel-play').click();await expect.poll(()=>p.locator('main > audio').evaluate(a=>!a.paused&&a.currentTime>0),{timeout:6000}).toBe(true);await p.locator('.wheel-play').click();await p.mouse.move(0,0);await p.waitForTimeout(2800);
+ await p.screenshot({path:out+'/02-pure-desktop.png'});
+ await p.keyboard.press('Escape');await expect(p.locator('.page-header')).toBeVisible();
+ await p.getByRole('button',{name:'开启纯净模式'}).click();await p.reload();await expect(p.locator('.page-header')).toBeHidden();
+ const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('pocket:preferences')));assert.equal(saved.pureMode,true);assert.equal(saved.lyricsFont,'serif');assert.equal(saved.lyricsBackground,'#efe4d3');
+ await p.setViewportSize({width:390,height:844});await p.waitForTimeout(3000);await p.screenshot({path:out+'/03-pure-phone.png'});
+ await p.mouse.click(20,20);await expect(p.getByRole('button',{name:'退出纯净模式'})).toHaveClass(/is-visible/);await p.getByRole('button',{name:'退出纯净模式'}).click();await expect(p.locator('.page-header')).toBeVisible();
+ const touch=await b.newContext({viewport:{width:390,height:844},hasTouch:true});await touch.addInitScript(prefs=>localStorage.setItem('pocket:preferences',JSON.stringify(prefs)),saved);
+ await touch.route('**/api/netease/status',r=>r.fulfill({json:{available:true,loggedIn:false,sync:{stage:'idle'}}}));
+ const mobile=await touch.newPage();await mobile.goto('http://127.0.0.1:4174/#import');await expect(mobile.locator('dialog')).not.toBeVisible();await expect(mobile.locator('.page-header')).toBeHidden();await mobile.touchscreen.tap(20,20);await expect(mobile.getByRole('button',{name:'退出纯净模式'})).toHaveClass(/is-visible/);await mobile.getByRole('button',{name:'退出纯净模式'}).tap();await expect(mobile.locator('.page-header')).toBeVisible();await touch.close();
+ assert.deepEqual(errors,[]);await fs.writeFile(out+'/results.json',JSON.stringify({passed:true,checks:['palette inputs and eight fonts','pure mode hides page chrome without seeking','Escape exits without opening device menu','reload preserves appearance and pure mode','mobile blank-space tap exposes exit'],errors},null,2));console.log('5 pure-mode checks passed');
+}finally{await b.close();}

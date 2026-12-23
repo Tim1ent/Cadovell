@@ -1,0 +1,30 @@
+{
+  "expanded": 6527039651,
+  "packs": [
+    {
+      "name": "Cadovell-AI-win64-01.zip",
+      "size": 811043469,
+      "sha256": "446f569da98d9c2ddc69e0bc218c0edc6751eb926e2c703b690d31f75a0f4867"
+    },
+    {
+      "name": "Cadovell-AI-win64-02.zip",
+      "size": 911978505,
+      "sha256": "7541762fa7574b2e4ba06fd2184d05e4e75b3ab748442190c0f0f940b8a12d4f"
+    },
+    {
+      "name": "Cadovell-AI-win64-03.zip",
+      "size": 920875538,
+      "sha256": "77274d89fb998d584a334dce03ad04b95865b98447fa9c28c96737e2ff93d8e2"
+    },
+    {
+      "name": "Cadovell-AI-win64-04.zip",
+      "size": 596406300,
+      "sha256": "209ddf62e67cd27bde07dfb0658d5da8d1c92e09ab5cc8e34fc13f84c7063661"
+    },
+    {
+      "name": "Cadovell-AI-win64-05.zip",
+      "size": 776435647,
+      "sha256": "4702f47007f4e80594d1b8b5b19630596cdc832f3e0c158c4f2e215a11fcff44"
+    }
+  ]
+}
