@@ -96,7 +96,7 @@ main .pod img{will-change:auto}
 .carrier .pod{pointer-events:auto;filter:none}
 .carrier .flow-display .flow-row img{width:122px;height:122px}
 .carrier .flow-display{background:#f6f6f6;color:#101010}
-.preparing .carrier,.preparing .place:has(h1){visibility:hidden!important}
+.preparing .carrier{visibility:hidden!important}
 .frame[data-scene="4"]{background:#242633}
 .aura,.aura>div{position:absolute;inset:0;pointer-events:none}
 .frame[data-scene="4"] h2{font-size:74px}
@@ -170,7 +170,7 @@ main .pod img{will-change:auto}
 
 
 .frame.float{background:#92baff}
-.desktop{position:absolute;inset:0;background:url(media/bliss.jpg) center center/cover no-repeat;pointer-events:none}
+.desktop{position:absolute;inset:0;background:center center/cover no-repeat;pointer-events:none}
 .windows footer,.windows header{color:white;text-shadow:0 1px 5px #13325980}
 .windows .open{background:white;color:#142945;text-shadow:none}
 .windows .count .muted{opacity:.85}
@@ -284,3 +284,7 @@ main:not(.tall) .frame[data-scene="10"] .place{top:158px!important}
 .heroActions a.open:active{transform:scale(.97)}
 .heroActions a.open:focus-visible{outline:3px solid var(--r);outline-offset:4px}
 .tall .heroActions a.open{position:relative}.tall .heroActions a.open:after{content:"";position:absolute;inset:-24px 0}
+
+.with-wallpaper .desktop{background-image:url(media/bliss.webp)}
+.frame:not(.onstage){content-visibility:hidden}
+.flow-display[hidden]{display:none}
