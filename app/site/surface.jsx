@@ -7,7 +7,7 @@ const last=ends[12],mix=(a,b,t)=>a+(b-a)*t,unit=x=>clamp(x,0,1);
 const ref={current:null},focus=[2],empty=[];
 for(let n=1;n<=12;n++){
  const panel=document.createElement('article');panel.className='frame '+({1:'hero',2:'hero',4:'dark',6:'dark',7:'float',10:'dark'})[n];
- panel.inert=true;panel.dataset.scene=n;panel.innerHTML='<section>'+scenes[n-1]()+'</section>';
+ panel.inert=true;panel.dataset.scene=n;panel.innerHTML='<section>'+scenes[n-1]().replaceAll('<img ',n===1?'<img ':'<img loading="lazy" ' )+'</section>';
  if(n>1)panel.querySelectorAll('img').forEach(el=>{el.decoding='async';el.fetchPriority='low'});main.append(panel);panels.push(panel);mount(panel,n);
 }
 main.insertAdjacentHTML('beforeend','<header><button class="brand">Cadovell</button><nav>'+['随身听','曲库','歌词','声音','外观'].map(s=>'<button>'+s+'</button>').join('')+'</nav><div class="heroActions"><button id="filmLink" aria-label="播放宣传片">▶　宣传片</button><a class="open" href="__INSTALLER__" download="Cadovell-Full-x64.exe" title="Windows x64 · 1.17 GB">下载 Windows 完整版 ↓</a></div></header><footer><div id="label" role="status"></div><div class="count"><button aria-label="上一屏">←</button><span id="num"></span><div class="track"><div></div></div><span class="muted">12</span><button aria-label="下一屏">→</button></div></footer>');
@@ -76,7 +76,7 @@ group('#layouts',['居左','居中','居右','屏内'],i=>{
  const L=lyricLayout(1600,660,mode,false);pod.style.left=L.x+'px';pod.style.top='428px';pod.style.width=300*L.scale+'px';pod.style.height=676*L.scale+'px';pod.style.transition='left .42s';
  host.hidden=i===3;pod.hidden=i===3;
  $('#internal')?.remove();
- if(i===3){card(11,'section').insertAdjacentHTML('beforeend',at(666,127,'<img id="internal" src="media/portrait.png" width="268">'));return}
+ if(i===3){card(11,'section').insertAdjacentHTML('beforeend',at(666,127,'<img id="internal" src="media/portrait.webp" width="268">'));return}
  const a=L.area;Object.assign(host.style,{left:a.left+'px',top:(a.top+98)+'px',width:a.width+'px',height:a.height+'px'});
  layoutText(3,{w:a.width,h:a.height,size:i===1?136:120,align:a.align,flow:i===1,boost:1.55});
 },1);
@@ -92,7 +92,7 @@ hero.onclick=()=>{if(active===3)$('#sounds button[aria-pressed=true]').click();e
 const carrier=document.createElement('div');
 carrier.className='carrier';main.append(carrier);carrier.append(shell);
 const front=hero.querySelector('.display'),skin=hero.firstElementChild;
-const graphite=skin.cloneNode();graphite.src='media/device-black.webp';graphite.style.opacity=0;skin.after(graphite);
+const graphite=skin.cloneNode();graphite.fetchPriority='low';graphite.src='media/device-black.webp';graphite.style.opacity=0;skin.after(graphite);
 const frames=[[0,0,1600,900,455,440,310,23,-25,7],[61,106,1178,711,545,113,553,15,-16,4],[78,120,665,660,325,-51,702,0,0,0]];
 function openingPose(y,intro){
  const part=clamp(y/560,0,2),k=part>=1?1:0,t=part-k;
@@ -115,11 +115,11 @@ display.innerHTML='<div class="flow-display"><div class="screen-bar">↻　　�
 const albums=['The College Dropout','Graduation','The Life of Pablo','My Beautiful Dark Twisted Fantasy','Yeezus','ye'];
 const order=[0,1,2,4,5,3];
 const covers=[...deck.children];const row=card(4,'.flow-row');
-row.innerHTML=order.map(i=>'<img src="media/art'+i+'.jpg">').join('');
+row.innerHTML=order.map(i=>'<img loading="lazy" src="media/art'+i+'.webp">').join('');
 const little=[...row.children];const caption=card(4,'.flow-display strong');
 card(4,'section').insertAdjacentHTML('beforeend','<div class="album-step"></div>');
 const albumStep=$('.album-step');
-covers.forEach((el,i)=>{el.src=film+'art'+order[i]+'.jpg';el.onclick=()=>visitCover(4,i)});
+covers.forEach((el,i)=>{el.loading="lazy";el.src=film+'art'+order[i]+'.webp';el.onclick=()=>visitCover(4,i)});
 card(4,'.pod').onclick=()=>step(1);
 let lastAlbum=-1;
 const hues=['#e1a339','#d254bb','#ff783c','#a5dbec','#689bc4','#f4314c'];
@@ -146,10 +146,11 @@ function albumProgress(p){
  })
 }
 const flowWindow=display.firstElementChild;
+flowWindow.hidden=true;
 front.append(flowWindow);
 card(4,'.pod').remove();card(5,'.pod').remove();
 const chassis=card(12,'.pod'),first=chassis.firstElementChild;
-const layers=colors.map(([name],i)=>{const el=i?first.cloneNode():first;el.src='media/device-'+name+'.webp';if(i)chassis.insertBefore(el,card(12,'.display'));return el});
+const layers=colors.map(([name],i)=>{const el=i?first.cloneNode():first;el.loading="lazy";el.removeAttribute('src');el.dataset.src='media/device-'+name+'.webp';if(i)chassis.insertBefore(el,card(12,'.display'));return el});
 $('#dots').innerHTML=colors.map(([,name,c])=>'<button style="background:'+c+'" aria-label="'+name+'"></button>').join('');
 const dots=all('#dots button');dots.forEach((el,i)=>el.onclick=()=>go(positions[12]+160*i));
 let lastColor=-1;
@@ -220,6 +221,21 @@ bookmark.onclick=()=>{
  syncSavedFace()
 };
 syncSavedFace();
+// Warm only the next chapter. Keep the dormant screens out of layout and paint.
+const warmed=new Set();
+function warmScene(id){
+ if(!id||warmed.has(id))return;
+ warmed.add(id);
+ const panel=panels[id];
+ if(id===7)panel.classList.add('with-wallpaper');
+ if(id===4){flowWindow.hidden=false;little.forEach(el=>el.loading='eager')}
+ for(const el of panel.querySelectorAll('img')){
+  if(el.dataset.src){el.src=el.dataset.src;delete el.dataset.src}
+  el.loading='eager';
+  el.decode().catch(()=>{});
+ }
+ if(id===7){const wall=new Image();wall.src='media/bliss.webp';wall.decode().catch(()=>{})}
+}
 const cinema=document.querySelector('#cinema'),movie=cinema.querySelector('video');
 $('#filmLink').onclick=()=>{cinema.showModal();movie.play().catch(()=>{})};
 cinema.querySelector('button').onclick=()=>cinema.close();

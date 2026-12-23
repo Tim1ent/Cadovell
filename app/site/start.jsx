@@ -5,19 +5,21 @@ import {lyricLayout} from '../src/lyrics.js';
 const words=[{"text":"And","time":63.129999999999995,"end":63.3},{"text":"I","time":63.3,"end":63.67999999999999},{"text":"always","time":63.67999999999999,"end":64.14999999999999},{"text":"find","time":64.14999999999999,"end":64.53}];
 const excerpt=[{"text":"And","time":63.129999999999995,"end":63.3},{"text":"I","time":63.3,"end":63.67999999999999},{"text":"always","time":63.67999999999999,"end":64.14999999999999},{"text":"find","time":64.14999999999999,"end":64.53},{"text":"yeah","time":64.53,"end":64.88},{"text":"I","time":64.88,"end":65.03},{"text":"always","time":65.03,"end":65.47},{"text":"find","time":65.47,"end":65.85},{"text":"something","time":65.85,"end":66.39},{"text":"wrong","time":66.39,"end":67.05999999999999}];
 const main=rootNode;
+main.querySelector(".boot")?.remove();
 let audio,scale=1,clean=false;
 const names=['滚动探索','转轮特写','转轮音效','专辑浏览','逐词歌词','人声分离 · 波形示意','桌面悬浮窗','歌单同步 · 示例曲库','封面取色','重点词样式','歌词布局','机身配色'];
 const colors=[['silver','银色','#b5bbc0'],['blue','钴蓝','#1853ac'],['green','青苹果绿','#70a827'],['pink','玫瑰粉','#df4286'],['purple','紫色','#8861bb'],['black','石墨黑','#33363c']];
 const titles=['Family Business','Everything I Am','Ultralight Beam','Runaway','Bound 2','Violent Crimes'];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
-let tall=false;
+let tall=false,viewW,viewH;
 function resize(){
  tall=innerWidth/innerHeight<1.06;
  scale=Math.min(innerWidth/(tall?800:1600),innerHeight/(tall?1440:900));
  main.classList.toggle('tall',tall);
  const w=innerWidth/scale,h=innerHeight/scale;
  main.style.setProperty('--s',scale);
+ viewW=w;viewH=h;
  main.style.width=w+'px';main.style.height=h+'px';
  main.style.setProperty('--dx',(w-1600)/2+'px');main.style.setProperty('--dy',(h-900)/2+'px');
 }
@@ -60,7 +62,7 @@ function choices(id,labels,select,first=0){
  function fit(){
   const img=$('#float img'),cx=box.offsetLeft+box.offsetWidth/2,cy=box.offsetTop+box.offsetHeight/2;
   size=Math.min(size,Math.floor((desk.offsetHeight-182)/2.253));
-  const src=film+(wide?'landscape':'portrait')+'.png';if(img.getAttribute('src')!==src)img.src=src;
+  const src=film+(wide?'landscape':'portrait')+'.webp';if(img.getAttribute('src')!==src)img.src=src;
   img.style.width=(wide?size*2.253:size)+'px';
   img.style.height=(wide?size:size*2.253)+'px';
   place(cx-box.offsetWidth/2,cy-box.offsetHeight/2)
@@ -74,14 +76,14 @@ function choices(id,labels,select,first=0){
  if(current===8){
  let provider=0,selected=3;
  function list(){
- const query=$('input').value.toLowerCase();$('#songs').innerHTML=arr(6,k=>{const i=(k+provider*2+3)%6;return (titles[i]+' Kanye West').toLowerCase().includes(query)?'<button data-id="'+i+'" aria-pressed="'+(selected===i)+'"><img src="media/art'+i+'.jpg"><span>'+titles[i]+'<small>Kanye West</small></span></button>':''})||'未找到歌曲';
- all('#songs button').forEach(el=>el.onclick=()=>{selected=+el.dataset.id;$('.display img').src=film+'now'+selected+'.png';list()})}
+ const query=$('input').value.toLowerCase();$('#songs').innerHTML=arr(6,k=>{const i=(k+provider*2+3)%6;return (titles[i]+' Kanye West').toLowerCase().includes(query)?'<button data-id="'+i+'" aria-pressed="'+(selected===i)+'"><img loading="lazy" src="media/art'+i+'.webp"><span>'+titles[i]+'<small>Kanye West</small></span></button>':''})||'未找到歌曲';
+ all('#songs button').forEach(el=>el.onclick=()=>{selected=+el.dataset.id;$('.display img').src=film+'now'+selected+'.webp';list()})}
  choices('#sources',['网易云音乐','QQ 音乐','酷狗音乐'],i=>{provider=i;list()});$('input').oninput=list;
  }
  if(current===9){
  const swatches=[['#f8f5ed','#a97319','#40241a'],['#924685','#ffc475','#35203e'],['#f38e4b','#242222','#e9baa0'],['#ef273a','#d5a175','#711426'],['#d7dbdf','#ee3015','#27292b'],['#162941','#a0b2c4','#394958']];
- choices('#covers',titles.map((s,i)=>'<img src="media/art'+i+'.jpg" alt="'+s+'">'),k=>{
- $('#art').src=film+'art'+k+'.jpg';const colors=swatches[k];choices('#palette',['','',''],i=>{let h=colors[i];main.style.backgroundColor=h;main.style.setProperty('--sleeve-tone',h);const rgb=h.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));main.classList.toggle('dark',rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<135)});
+ choices('#covers',titles.map((s,i)=>'<img data-src="media/art'+i+'.webp" alt="'+s+'">'),k=>{
+ $('#art').src=film+'art'+k+'.webp';const colors=swatches[k];choices('#palette',['','',''],i=>{let h=colors[i];main.style.backgroundColor=h;main.style.setProperty('--sleeve-tone',h);const rgb=h.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));main.classList.toggle('dark',rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<135)});
  all('#palette button').forEach((el,i)=>{el.style.background=colors[i];el.setAttribute('aria-label',colors[i])})},0)
  }
 

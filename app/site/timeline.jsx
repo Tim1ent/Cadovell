@@ -13,17 +13,19 @@ function paintFrame(){
  const phase=10000*i+100*b+n;
  const changed=phase!==phaseKey;phaseKey=phase;
  if(changed){
- for(const old of activeSet)if(!visible.includes(old)){panels[old].style.visibility='hidden';panels[old].inert=true}
+ for(const old of activeSet)if(!visible.includes(old)){panels[old].classList.remove('onstage');panels[old].style.visibility='hidden';panels[old].inert=true}
  activeSet=visible;
  for(const key of visible){
  const panel=panels[key];
- panel.style.visibility='visible';panel.inert=key!==(n<=3?1:n);
+ panel.classList.add('onstage');warmScene(key);panel.style.visibility='visible';panel.inert=key!==(n<=3?1:n);
  }
+ if(slot>1)warmScene(sequence[slot+1]);
+ if(slot===2)warmScene(4);
  resetPoses(b?i:0);
  for(const key of visible){const s=panels[key].style;s.opacity='1';s.transform='none';s.clipPath='none'}
  }
  if(changed||b||i<3){
-  choreograph(i,t,a,b);
+  choreograph(i,t,a,b,changed);
   opening.classList.toggle('wide-intro',i===1);
   if(tall&&i<=5)portraitPose(i,smooth(t));
  }
@@ -68,9 +70,9 @@ function scrollByInput(delta){
  if(!delta)return;
  if(clean)pure(false);
  const now=performance.now(),pause=now-previousEvent,dir=Math.sign(delta);
- const fresh=pause>150||(pause>47&&Math.abs(delta)>Math.max(45,previousForce*1.8));
+ const fresh=pause>120||(pause>42&&Math.abs(delta)>=80&&Math.abs(Math.abs(delta)-previousForce)<1)||(pause>47&&Math.abs(delta)>Math.max(45,previousForce*1.8));
  previousEvent=now;previousForce=Math.abs(delta);
- if(dir===gateDir&&!fresh&&([4,9].includes(active)||pause<40||now-gateTime<550))return;
+ if(dir===gateDir&&!fresh&&([4,9].includes(active)||now-gateTime<200))return;
  if(dir===gateDir&&!fresh&&Math.abs(delta)<20)return;
  clearGate();
  if((target-y)*delta<0)target=y;
@@ -113,4 +115,3 @@ function portraitPose(i,p){
 }
 addEventListener('resize',()=>{cancelEntrance();phaseKey=-1;paintFrame()});
 paintFrame();if(target===0)enter();
-

@@ -8,15 +8,16 @@ function cancelEntrance(){
 async function enter(){
  cancelEntrance();if(reduced)return;
  const token=openingToken;
+ const ready=skin.complete&&front.firstElementChild.complete;
  main.classList.add('preparing');
- await Promise.allSettled([skin.decode(),front.firstElementChild.decode(),document.fonts.load('700 100px dm')]);
+ await Promise.allSettled([skin.decode(),front.firstElementChild.decode()]);
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  if(token!==openingToken||target!==0)return;
  main.classList.remove('preparing');
  const opts={duration:1720,easing:'cubic-bezier(.22,.68,.24,1)',fill:'backwards'};
  animations=[
  shell.animate([{transform:pose(-360,617,244,-69,-207,21)},{transform:tall?pose(800,613,312,15,-16,4):pose(...frames[0].slice(4))}],opts),
- title.animate([{transform:'translate3d(115px,0,0)',opacity:0},{transform:'translate3d(0,0,0)',opacity:1}],{...opts,duration:1000,delay:480}),
+ ...(ready?[title.animate([{transform:'translate3d(60px,0,0)',opacity:.4},{transform:'translate3d(0,0,0)',opacity:1}],{...opts,duration:800})]:[]),
  ];
 
 }
@@ -42,12 +43,13 @@ function switchScreen(t){
  flowWindow.style.clipPath=t===1?'none':'inset(0 '+(1-t)*100+'% 0 0)';
  front.firstElementChild.style.opacity=t===1?'0':'1';
 }
-function choreograph(i,t,a,b){
+function choreograph(i,t,a,b,changed){
  // Every transform is a function of scroll position, including the reverse trip.
  const p=smooth(t),out=panels[a],inc=b?panels[b]:null;
  carrier.style.visibility=i<=5?'visible':'hidden';
  if(i<=3){
- openingPose(i===1?0:560+y-positions[2],1);switchScreen(0);graphite.style.opacity=0;
+ if(i!==1||changed)openingPose(i===1?0:560+y-positions[2],1);
+ switchScreen(0);graphite.style.opacity=0;
  }
  if(i===3&&t>0){
  // Unmask the macro shot and rotate the same player into Cover Flow.
@@ -85,7 +87,7 @@ function choreograph(i,t,a,b){
  if(i===1||i===5)return;
  if(i===4){
  // Expand from the metal click wheel into the waveform.
- const radius=p*Math.hypot(990+panels[6].offsetWidth/2-800,516+panels[6].offsetHeight/2-450);
+ const radius=p*Math.hypot(990+viewW/2-800,516+viewH/2-450);
  inc.style.clipPath='circle('+radius+'px at calc(50% + 190px) calc(50% + 66px))';
  carrier.style.opacity=1-smooth(t*2.7);
  wheel.style.transform='scaleX('+(0.25+.75*p)+')';
@@ -107,7 +109,7 @@ function choreograph(i,t,a,b){
  mini.style.translate='0 '+(-50*p)+'px';
  desktopView.style.transform='scale('+(1+.035*p)+')';
  }else if(i===8){
- inc.style.clipPath='circle('+(p*Math.hypot(main.offsetWidth,main.offsetHeight))+'px at 75% 42%)';
+ inc.style.clipPath='circle('+(p*Math.hypot(viewW,viewH))+'px at 75% 42%)';
  card(8,'.place').style.opacity=1-smooth(p*2.15);paletteTitle.style.opacity=smooth((p-.62)*2.7);sleeve.style.transform='translate3d('+(1-p)*860+'px,'+(-62*(1-p))+'px,0) rotate('+(-7*p)+'deg) scale('+(.34+.66*p)+')';
  }else if(i===9){
  inc.style.clipPath='polygon(0 0,'+(120*p)+'% 0,'+(-20+120*p)+'% 100%,0 100%)';
@@ -143,4 +145,3 @@ function resetPoses(i){
  if(i!==9)wordsPanel.style.translate='';
  if(i!==11){layoutPod.style.opacity='';chassis.style.transform='';layoutPod.style.transform='';for(const el of panels[11].querySelectorAll('#internal,#purewords,#layouts,#lock')){if(el.id==='internal')el.style.transform='';el.style.opacity=''}}
 }
-

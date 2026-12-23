@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><link rel="icon" href="data:,">
-<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preload" as="image" href="media/device-silver.webp" fetchpriority="high"><link rel="preload" as="image" href="media/now3.png" fetchpriority="high"><link rel="preload" as="font" crossorigin href="media/dm-sans-latin.woff2"><link rel="preload" href="media/bliss.jpg" as="image" fetchpriority="low"><title>Cadovell · 歌词随歌声逐词浮现</title><style>
-@font-face{font-family:dm;src:url(media/dm-sans-latin.woff2);font-weight:100 1000}
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preload" as="image" href="media/device-silver.webp" fetchpriority="high"><link rel="preload" as="image" href="media/now3.webp" fetchpriority="high"><link rel="preload" as="font" crossorigin href="media/dm-sans-latin.woff2"><link rel="preload" href="show.js?v=2" as="script"><title>Cadovell · 歌词随歌声逐词浮现</title><style>
+@font-face{font-family:dm;font-display:swap;src:url(media/dm-sans-latin.woff2);font-weight:100 1000}
 @font-face{font-family:cn;src:local("Noto Sans SC");font-weight:100 1000}
 @font-face{font-family:wide;src:url(media/Anton-Regular.ttf)}
 *{box-sizing:border-box}body{margin:0;color:#111215;background:#f8f8f6;--r:#fa3529;font:500 24px dm,cn,sans-serif;overflow:hidden}
@@ -47,13 +47,13 @@ h2{font-size:94px}p{font-size:24px;line-height:1.6;font-weight:450;letter-spacin
 .float p{text-shadow:1px 1px 5px #0003}
 .final{text-align:center;position:absolute;top:150px;width:100%}.final h2{font-size:82px}
 .action{border-radius:50px;background:#141415;color:white;font:600 21px cn;display:inline-block;padding:16px 37px 18px;position:absolute;left:50%;top:753px;transform:translateX(-50%)}
-</style><link rel="stylesheet" href="show.css">
-<main></main><dialog id="cinema" aria-label="Cadovell 宣传片"><video playsinline controls preload="none" src="media/cadovell.mp4"></video><button aria-label="关闭宣传片">×</button></dialog>
+.boot{position:fixed;inset:0;display:grid;place-items:center;background:#293348;color:white;font:700 6vw dm,sans-serif}main:has(.boot){width:100vw;height:100dvh;left:0;top:0;transform:none}</style><link rel="stylesheet" href="show.css?v=2">
+<main><div class="boot">Cadovell</div></main><dialog id="cinema" aria-label="Cadovell 宣传片"><video playsinline controls preload="none" src="media/cadovell.mp4"></video><button aria-label="关闭宣传片">×</button></dialog>
 <script>
 const rootNode=document.querySelector('main'),film='media/';
 const at=(x,y,text,extra='')=>'<div class="place" style="left:'+x+'px;top:'+y+'px;'+extra+'">'+text+'</div>';
 
-const pod=(color,display,x,y,w,t='',extra='')=>'<div class="pod '+(display.startsWith('flow')?'flow':'')+'" style="--w:'+w+'px;--x:'+x+'px;--y:'+y+'px;--t:'+(t||'rotate(0deg)')+';'+extra+'"><img src="media/device-'+color+'.webp"><div class="display"><img src="'+film+display+'.png"></div></div>';
+const pod=(color,display,x,y,w,t='',extra='')=>'<div class="pod '+(display.startsWith('flow')?'flow':'')+'" style="--w:'+w+'px;--x:'+x+'px;--y:'+y+'px;--t:'+(t||'rotate(0deg)')+';'+extra+'"><img src="media/device-'+color+'.webp"><div class="display"><img src="'+film+display+'.webp"></div></div>';
 const arr=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const stage=(x,y,w,h,inside)=>'<div class="stage" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;border-radius:'+(x?43:0)+'px">'+inside+'</div>';
 const desktop = '<div class="desktop" aria-hidden="true"></div>';
@@ -62,14 +62,14 @@ const scenes=[
 ()=>stage(0,0,1600,900,pod('silver','now3',470,441,311,'perspective(1350px) rotateZ(26deg) rotateY(-27deg) rotateX(9deg)'))+at(830,338,'<h1>Cadovell</h1><h2>歌声响起，歌词逐词浮现</h2>'),
 ()=>stage(61,106,1178,711,pod('silver','now3',545,113,553,'perspective(1600px) rotateZ(19deg) rotateY(-18deg) rotateX(4deg)'))+at(1300,372,'<h2>指尖<br>一转</h2>','opacity:1'),
 ()=>'<div class="ring" style="width:1450px;left:1100px;top:510px"></div>'+stage(78,120,665,660,pod('silver','now3',313,-32,709,'rotate(-12deg) translateX(-75px)') )+chapter,
-()=>'<div class="deck">'+arr(6,i=>{const d=[-3,-2,-1,1,2,3][i],a=Math.abs(d);return '<img style="transform:translate(-50%,-50%) translateX('+Math.sign(d)*(361+(a-1)*203)+'px) translateY('+(151-52*a)+'px) rotateY('+(-Math.sign(d)*(32+a*6))+'deg) rotateZ('+d*3+'deg) scale('+(1-a*.07)+')" src="'+film+'art'+i+'.jpg">'})+'</div>'+pod('silver','flow0',800,540,308,'rotate(-90deg)')+at(0,141,'<h2>横过来，翻专辑</h2>','width:100%;text-align:center'),
+()=>'<div class="deck">'+arr(6,i=>{const d=[-3,-2,-1,1,2,3][i],a=Math.abs(d);return '<img style="transform:translate(-50%,-50%) translateX('+Math.sign(d)*(361+(a-1)*203)+'px) translateY('+(151-52*a)+'px) rotateY('+(-Math.sign(d)*(32+a*6))+'deg) rotateZ('+d*3+'deg) scale('+(1-a*.07)+')" src="'+film+'art'+i+'.webp">'})+'</div>'+pod('silver','flow0',800,540,308,'rotate(-90deg)')+at(0,141,'<h2>横过来，翻专辑</h2>','width:100%;text-align:center'),
 ()=>at(90,137,'<div id="liveLyrics"></div>')+pod('black','now3',1230,450,278,'rotate(0deg)')+at(100,765,'<button id="again">↺　从头逐词显示</button><span id="wordCount"></span><button id="syncMode" aria-pressed="false">逐行预览</button>'),
 ()=>'<div class="voice"><h2>只听人声</h2></div><div class="waves">'+arr(201,i=>{let x=(i-100)/100;let h=5+Math.pow(1-Math.abs(x),.66)*(80+130*Math.sin(i*.094)**2+165*Math.cos(i*.205)**4)*(.4+.6*Math.sin(i*123)**2);return '<i style="height:'+h+'px;background:'+(i<105?'#ff483b':'#555559')+'"></i>'})+'</div><div class="rail"><span>原曲</span><span class="live">纯人声</span><span>伴奏</span></div>',
-()=>desktop+at(116,290,'<h2>桌面悬浮窗</h2><div class="choices" id="floating"></div>')+'<div id="float"><img draggable="false" src="media/portrait.png"></div>',
+()=>desktop+at(116,290,'<h2>桌面悬浮窗</h2><div class="choices" id="floating"></div>')+'<div id="float"><img draggable="false" src="media/portrait.webp"></div>',
 ()=>at(108,225,'<h2>同步歌单</h2><div id="sources" class="choices"></div>')+'<div class="library"><div class="libtop"><strong>我喜欢的音乐</strong><input placeholder="搜索歌名或歌手" aria-label="搜索歌名或歌手"></div><div id="songs"></div></div>'+pod('black','now3',1270,462,247,'rotate(0deg)'),
-()=>'<div class="album"><img id="art" draggable="false" src="media/art3.jpg"><button id="pickInk" aria-label="框选封面示例上的文字"><i></i></button></div>'+at(855,250,'<div id="tones"><h2>从封面里<br>选个颜色</h2><div id="palette"></div><div id="covers"></div><div id="cover-count"></div><button class="smallAction" id="readArt">试试封面取字 →</button></div><div id="inkDemo" hidden><h2>框选封面文字</h2><div id="inkSample">Runaway</div><div id="matchName"></div><div class="choices"><button id="useInk" aria-pressed="true">应用到歌词 →</button><button id="keepInk">收藏字体</button><button id="anotherInk">换张封面</button></div></div>'),
+()=>'<div class="album"><img id="art" draggable="false" src="media/art3.webp"><button id="pickInk" aria-label="框选封面示例上的文字"><i></i></button></div>'+at(855,250,'<div id="tones"><h2>从封面里<br>选个颜色</h2><div id="palette"></div><div id="covers"></div><div id="cover-count"></div><button class="smallAction" id="readArt">试试封面取字 →</button></div><div id="inkDemo" hidden><h2>框选封面文字</h2><div id="inkSample">Runaway</div><div id="matchName"></div><div class="choices"><button id="useInk" aria-pressed="true">应用到歌词 →</button><button id="keepInk">收藏字体</button><button id="anotherInk">换张封面</button></div></div>'),
 ()=>at(100,165,'<h2>挑一个词<br>放大它</h2><div class="choices" id="fonts"></div><div class="choices" id="effects"></div><label class="size">字号 <input type="range" min="100" max="168" value="144" aria-label="字号"></label><label class="size">粗细 <input id="inkWeight" type="range" min="-100" max="100" step="5" value="0" aria-label="歌词粗细"><output>默认</output></label>')+'<div id="type"></div>',
 ()=>'<div id="purewords"></div>'+pod('silver','now3',800,429,268)+'<div class="choices" id="layouts"></div><button id="lock">进入纯净模式</button>',
 ()=>'<div id="wash"></div><div id="huge">BLUE</div>'+at(106,319,'<h2 id="finish">钴蓝</h2><div id="dots"></div>')+pod('blue','now3',940,450,304,'rotate(0deg)')+'<div id="digit"></div>'
 ];
-</script><script src="show.js"></script>
+</script><script src="show.js?v=2"></script>
