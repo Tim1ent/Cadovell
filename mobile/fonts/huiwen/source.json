@@ -1,0 +1,10 @@
+{
+  "family": "Cadovell Huiwen",
+  "displayName": "汇文明朝体 · 复古",
+  "selection": "User selected candidate C",
+  "upstream": "https://github.com/bosswnx/huiwenmincho-improved",
+  "sourceSHA256": "90bb5b835fd5841a46fa8fca4fe1c82aeb4b9c02be15eadc3effc60dad4fef58",
+  "outputSHA256": "85e0fc6317ffc59b5f5c6f8188d230a0ce1d6d5bd4f7392ce36b63af8d7032f0",
+  "derivative": "Native outlines transformed x1.35/y0.82 to match selected specimen; full original cmap retained; family renamed. WOFF2 format. Not verified as exact source-video font.",
+  "glyphCount": 14070
+}

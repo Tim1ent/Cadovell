@@ -1,0 +1,24 @@
+TIFA-1.0-ST 预训练模型
+========================
+
+来源：openvpi / TIFA
+- 项目：https://github.com/openvpi/TIFA
+- 模型发布：https://github.com/openvpi/TIFA/releases/tag/v1.0.0
+- 运行库源码许可证：MIT（见 runtime/LICENSE）
+
+模型文件（model.pt、config.yaml、vocabulary.json 及相关 G2P 资源）适用：
+
+    Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+    (CC BY-NC-SA 4.0)
+    https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+要点：
+- BY：必须注明 OpenVPI / TIFA；
+- NC：不得用于商业用途（本项目 MIT 不覆盖模型文件）；
+- SA：修改后的模型文件必须按相同许可证共享。
+
+模型训练数据（GTSinger、MIR-1K、OpenSinger、Opencpop、M4Singer 等）各有自己的
+条款，见上游发布说明。模型文件本身受上述 CC 许可证约束，不因通过 Lyric2TTML
+下载/调用而变成 MIT。
+
+本文件只用于满足署名/许可证提示；完整许可证文本以 CC 官方页面为准。
