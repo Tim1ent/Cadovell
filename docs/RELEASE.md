@@ -32,3 +32,11 @@ node release-tools/verify-update.cjs beta14-auto
 ## 维护密钥
 
 更新清单采用 RSA-PSS / SHA-256。客户端仅内置 shell/update-public.json。私钥由 Windows DPAPI 保护，默认位于维护者电脑的 %LOCALAPPDATA%\Cadovell-Publisher\update-key.dpapi。当前用户与原 Windows 密钥环境不可丢失。切换机器前须安排安全迁移与验证，仅复制该文件可能无法恢复。切勿把私钥传到 GitHub、聊天或分发包中。不要重新初始化已分发客户端的密钥。更新清单签名与 Windows Authenticode 发行者签名独立。
+
+## 发布电脑自动升级
+
+仅在发布电脑配置本地 Git 选项。将 cadovell.gh 设为 GitHub CLI 的绝对路径，cadovell.releaseDir 设为仓库外专用正式输出目录。其他电脑和临时目录默认不会自动发布。发布账号为 Tim1ent，可使用 Git Credential Manager 的 GitHub 登录。
+
+先提交审核过的源码和版本号，构建完整安装包并生成 SHA256SUMS.txt。仅对上述正式目录执行 sign-update.ps1 签名时，会自动推送当前提交至 main，上传完整安装包、更新清单和校验文件至 GitHub 草稿，核对摘要后发布，再覆盖安装到当前 Windows 账户并重启播放器。Beta 标为预发行版。升级会中断播放，发布前请等待音频处理结束。
+
+在 app 目录执行 node release-tools/publish-local.cjs <正式目录> 可重试已签名的发布。附加 --check 仅核对已发布版本。请保留原签名清单，相同版本和安装包将复用有效签名。关闭自动发布可执行 git config --local --unset cadovell.releaseDir。
