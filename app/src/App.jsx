@@ -242,7 +242,7 @@ export function App() {
   const webLyricsOpened=useRef(false);
   const webClock=useRef(null);
   webClock.current??=createPlatformClock();
-  const controlsViaPlatform=!!track.webProvider && !track.boundLocal && sourceRef.current!==track.id;
+  const controlsViaPlatform=import.meta.env.MODE!=='mobile' && !!track.webProvider && !track.boundLocal && sourceRef.current!==track.id;
   const webAccounts=useWebAccounts((provider,clock)=>{
     const target=webPlayback.current;
     if(!target || target.provider!==provider || target.remoteId!==clock.id)return;
@@ -289,6 +289,7 @@ export function App() {
     setSelected(Math.max(0,keep.findIndex(t=>t.id===browsed.id)));
   },setNotice,(provider,list,songs)=>{
     const incoming=addWebPlaylist(provider,list,songs);
+    if(import.meta.env.MODE==='mobile')return;
     webDetailsBatches.current.get(provider)?.abort();
     const batch=new AbortController();
     webDetailsBatches.current.set(provider,batch);
@@ -647,11 +648,11 @@ export function App() {
   }
   function makeWebTracks(songs,provider){
     return songs.filter(song=>song.provider===provider).map(storedRemoteTrack).filter(Boolean).map(t=>({
-      ...t,id:'web:'+t.id,webProvider:t.provider,accountLibrary:true,autoLyrics:true,lyricsChecked:false,
+      ...t,id:'web:'+t.id,webProvider:t.provider,accountLibrary:true,autoLyrics:import.meta.env.MODE!=='mobile',lyricsChecked:false,
     }));
   }
   async function hydrateWebTrack(item) {
-    if (!item.sourceUrl || item.webDetailsLoaded || webDetails.current.has(item.id)) return;
+    if (import.meta.env.MODE==='mobile' || !item.sourceUrl || item.webDetailsLoaded || webDetails.current.has(item.id)) return;
     const controller=new AbortController();
     const job={controller,provider:item.provider};
     webDetails.current.set(item.id,job);
@@ -775,13 +776,26 @@ export function App() {
         return false;
       }
       try {
-        if(platformOnly){
+        if(import.meta.env.MODE!=='mobile' && platformOnly){
           if(await playThroughPlatform())return;
           if(!currentRequest())return;
           throw platformError || Error('平台播放器暂未响应，请重试。');
         }
         let preferredAudio=freshPreparedAudio(next);
-        if(next.webProvider && preferredAudio?.status!=='ready'){
+        if(import.meta.env.MODE==='mobile' && next.webProvider){
+          const {accountApi}=await import('./mobile-library.js')
+          const ref={remoteId:next.remoteId,neteaseSongId:next.neteaseSongId}
+          preferredAudio=await accountApi(next.provider,'web/play',ref,controller.signal)
+          if(!currentRequest())return
+          if(preferredAudio.src&&!/^https:\/\//i.test(preferredAudio.src))throw Error('无效的播放地址')
+          if(preferredAudio.status==='ready'||preferredAudio.status==='preview'){
+            void accountApi(next.provider,'web/lyrics',ref,AbortSignal.timeout(8000)).then(data=>{
+              if(!data.lyricsSource||sourceRef.current!==next.id)return
+              setTracks(rows=>rows.map(t=>t.id===next.id?mergeTrackLyrics(t,attachTrackLyrics({...t,lyricsSource:data.lyricsSource,lyricsChecked:true})):t))
+            }).catch(()=>{})
+          }
+        }
+        if(import.meta.env.MODE!=='mobile' && next.webProvider && preferredAudio?.status!=='ready'){
           const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(4500)]);
           preferredAudio=await resolvePlayableAudio(
             {provider:next.provider,remoteId:next.remoteId,neteaseSongId:next.neteaseSongId},signal,
@@ -792,7 +806,7 @@ export function App() {
           await webAccounts.run(next.webProvider,'stop').catch(()=>{});
           if(controller.signal.aborted || remoteRequest.current!==controller)return;
         }
-        if(next.webProvider && (preferredAudio?.status!=='ready'||!preferredAudio.src)){
+        if(import.meta.env.MODE!=='mobile' && next.webProvider && (preferredAudio?.status!=='ready'||!preferredAudio.src)){
           if(await playThroughPlatform())return;
           if(!currentRequest())return;
         }
@@ -839,7 +853,7 @@ export function App() {
             if (!currentRequest() || sourceRef.current !== next.id) return;
             if (error.name === "NotAllowedError") {
               setNotice("音源已就绪，请再按一次播放。");
-            } else if (next.webProvider && !platformTried) {
+            } else if (import.meta.env.MODE!=='mobile' && next.webProvider && !platformTried) {
               a.pause();
               a.removeAttribute('src');
               a.load();
@@ -1933,7 +1947,7 @@ export function App() {
           setPlaying(false);
           if (audioRef.current?.getAttribute("src")) {
             if (track.provider && sourceRef.current === track.id) {
-              if(track.webProvider&&!track.boundLocal){
+              if(import.meta.env.MODE!=='mobile' && track.webProvider&&!track.boundLocal){
                 if(!remoteRequest.current)void startTrack(active,false,false,track,true);
                 return;
               }

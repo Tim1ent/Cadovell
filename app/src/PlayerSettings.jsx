@@ -604,6 +604,7 @@ export function PlayerSettings({
               <input type="file" multiple accept=".mp3,.flac,.m4a,.wav,.ogg,.opus,.aac,.lrc,.txt" className="file-input" aria-label="选择本地音乐文件" onChange={importFiles}/>
             </label>
             {mobile ? <div className="mobile-files">
+              <WebAccounts connection={webAccounts} onSelect={onWebSong}/>
               <p>音乐保存在本机，可同时选择同名 LRC 歌词</p>
               {!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) && <p>添加到主屏幕后再导入，方便离线收听</p>}
             </div> : <>

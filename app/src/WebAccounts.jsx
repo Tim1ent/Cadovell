@@ -1,3 +1,5 @@
+import {useMobileAccounts} from './useMobileAccounts.js';
+const mobile=import.meta.env.MODE==='mobile';
 import {useEffect,useRef,useState} from 'react';
 import {PROVIDER_NAMES} from './cloud-music.js';
 import './web-accounts.css';
@@ -21,7 +23,10 @@ async function request(provider,action,params={}) {
   return result;
 }
 
-export function useWebAccounts(onClock,onLost,onError,onSongs) {
+export const useWebAccounts=mobile
+  ? (_,onLost,onError,onSongs)=>useMobileAccounts(onLost,onError,onSongs,likedPlaylist)
+  : useDesktopAccounts;
+function useDesktopAccounts(onClock,onLost,onError,onSongs) {
   const [accounts,setAccounts]=useState({});
   const current=useRef({});
   const callbacks=useRef({});
@@ -158,7 +163,7 @@ function BrowserLibrary({provider,state,run,onSelect}) {
   return <div className="web-library">
     <div className="web-library-title">
       <strong>{name}</strong>
-      {!active?<button onClick={()=>command('login')} aria-label={name+'扫码登录'}>扫码登录</button>:<>
+      {!active?<button onClick={()=>command('login')} aria-label={name+(mobile?'登录':'扫码登录')}>{mobile?'登录':'扫码登录'}</button>:<>
         {ready&&!list&&<button onClick={()=>command('sync')}>重新同步</button>}
         <button onClick={()=>command('disconnect')}>{ready?'断开':'取消'}</button>
       </>}
@@ -210,10 +215,11 @@ function BrowserLibrary({provider,state,run,onSelect}) {
 }
 
 export function WebAccounts({connection,onSelect}) {
-  if(!connection?.local)return null;
+  const providers=Object.keys(PROVIDER_NAMES).filter(p=>connection?.local||connection?.accounts[p]?.available);
+  if(!providers.length)return null;
   return <section className="netease-account web-accounts">
     <strong>平台账号</strong>
-    {Object.keys(PROVIDER_NAMES).map(provider=><BrowserLibrary key={provider} provider={provider} state={connection.accounts[provider]} run={connection.run} onSelect={onSelect}/>)}
-    <p className="netease-description">扫码确认后自动同步歌单。</p>
+    {providers.map(provider=><BrowserLibrary key={provider} provider={provider} state={connection.accounts[provider]} run={connection.run} onSelect={onSelect}/>)}
+    <p className="netease-description">{mobile?'登录后自动同步歌单和喜欢的前 20 首':'扫码确认后自动同步歌单。'}</p>
   </section>;
 }

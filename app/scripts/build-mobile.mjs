@@ -7,7 +7,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
-const base='/Cadovell/mobile/'
+const base=process.env.VITE_MOBILE_ACCOUNTS?'/':'/Cadovell/mobile/'
 const out='dist/mobile'
 await build({
   configFile:false,mode:'mobile',base,resolve:{dedupe:['react','react-dom'],alias:{'@':path.resolve('src')}},
