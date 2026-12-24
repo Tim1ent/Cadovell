@@ -68,7 +68,9 @@ async function main(){
     if(rel) check(rel.target_commitish===head,'Stale draft')
     git('push','origin',head+':refs/heads/main')
     check(api('/commits/main').sha===head,'Remote mismatch')
-    if(!rel) release('create',tag,'--target',head,'--draft','--title','Cadovell '+tag+' · Windows x64','--generate-notes',...(version.includes('-beta.')?['--prerelease']:[]))
+    const changes=fs.readFileSync(path.join(root,'docs/CHANGELOG.md'),'utf8').split(/^## /m).find(section=>section.startsWith(tag+' '))
+    const notes=changes ? ['--notes',changes.slice(changes.indexOf('\n')).trim()] : ['--generate-notes']
+    if(!rel) release('create',tag,'--target',head,'--draft','--title','Cadovell '+tag+' · Windows x64',...notes,...(version.includes('-beta.')?['--prerelease']:[]))
     for(const name of Object.keys(assets)){
       if(!rel || !matches(rel,name)) release('upload',tag,file(name),'--clobber')
     }

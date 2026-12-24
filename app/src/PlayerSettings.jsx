@@ -548,9 +548,7 @@ export function PlayerSettings({
               track.lyrics.kind !== "demo" &&
               track.lyrics.granularity !== "word" && (
                 <p className="lyric-timing-note">
-                  {mobile ? '此歌词只有逐行时间，导入带逐词时间的 LRC 可逐词显示' : track.autoLyrics
-                    ? '逐词时间会自动准备并应用。暂不可用时可重试，或展开高级校准。'
-                    : '当前来源没有每个词的独立时间。可展开高级校准。'}
+                  {mobile ? '请导入带逐词时间的歌词' : '只显示已对齐的词，未完成时可重新对齐'}
                 </p>
               )}
             {track.lyrics?.words?.length && (

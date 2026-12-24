@@ -6,14 +6,14 @@
 一款让歌词铺满桌面的 Windows 音乐播放器</p>
 
 <p align="center">
-  <a href="https://tim1ent.github.io/Cadovell/"><strong>体验交互官网</strong></a>　·　<a href="https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.14/Cadovell-Full-x64.exe"><strong>下载 Windows 完整版 ↓</strong></a>　·　<a href="https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.14/Cadovell-Runaway-Beat60.mp4">观看宣传片</a>
+  <a href="https://tim1ent.github.io/Cadovell/"><strong>体验交互官网</strong></a>　·　<a href="https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.15/Cadovell-Full-x64.exe"><strong>下载 Windows 完整版 ↓</strong></a>　·　<a href="https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.14/Cadovell-Runaway-Beat60.mp4">观看宣传片</a>
 </p>
 
 <p align="center"><a href="https://tim1ent.github.io/Cadovell/"><img src="docs/media/01-lyrics.gif" width="100%" alt="逐词歌词演示，点击进入 Cadovell 交互官网"></a></p>
 
-**Windows x64 · Beta 14 · 1.17 GB**　[安装与校验](docs/WINDOWS.md) · [版本记录](docs/CHANGELOG.md)
+**Windows x64 · Beta 15 · 1.17 GB**　[安装与校验](docs/WINDOWS.md) · [版本记录](docs/CHANGELOG.md)
 
-下载后运行安装包，点击「一键安装」。首次使用请预留 5 GB 空间。测试版尚未进行 Windows 发行者签名，请先核对 [SHA-256](https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.14/SHA256SUMS.txt)。
+下载后运行安装包，点击「一键安装」。首次使用请预留 5 GB 空间。测试版尚未进行 Windows 发行者签名，请先核对 [SHA-256](https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.15/SHA256SUMS.txt)。
 
 ### 让歌词跟着人声出现
 

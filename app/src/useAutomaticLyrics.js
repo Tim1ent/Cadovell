@@ -6,8 +6,8 @@ import { lyricWordParts } from './lyrics.js';
 import { attachTrackLyrics } from './track-lyrics.js';
 import { musicRequest, resolvePlayableAudio } from './cloud-music.js';
 import { freshPreparedAudio } from './prepared-audio.js';
-const ENGINE_VERSION=13;
-export const automaticLyricsEnabled = (track) => !!(track.local || track.provider) && track.autoLyrics !== false;
+const ENGINE_VERSION=14;
+export const automaticLyricsEnabled = (track) => !!(track.local || track.provider) && (track.autoLyrics !== false || (!!track.lyricsSource && track.lyrics?.granularity !== 'word'));
 export const autoLyricsBusy = (track) => ['fetching','waiting','preparing','download','analysis','retrying'].includes(track?.autoLyricsState?.stage);
 export function autoLyricsLabel(track) {
   const state = track.autoLyricsState;
@@ -81,7 +81,6 @@ export function useAutomaticLyrics(tracks, setTracks, playback, backups) {
         if (track.autoLyricsState?.stage !== 'ready') setTracks((list) => list.map((t) => t.id === track.id ? { ...t, autoLyricsState:{stage:'ready'} } : t));
         continue;
       }
-      if (track.autoLyricsState?.stage === 'ready') continue;
       const words = track.lyrics?.words || (track.lyricsSource?.format === 'plain' ? track.lyricsSource.text.split(/\r?\n/u).flatMap(line=>lyricWordParts(line).map((word,i)=>({...word,breakBefore:i===0}))) : []);
       let lastStage, lastUpdate = 0;
       const update = (state) => {
@@ -140,7 +139,7 @@ export function useAutomaticLyrics(tracks, setTracks, playback, backups) {
       })).then((result) => {
         if (controller.signal.aborted) return;
         const aligned = attachTrackLyrics({ ...track, lyricsSource: alignedSource(result, source) });
-        if (aligned.lyricsSource?.origin !== 'aligned' || !aligned.lyrics?.words?.length) {
+        if (aligned.lyrics?.granularity !== 'word' || aligned.lyricsSource?.origin !== 'aligned' || !aligned.lyrics?.words?.length) {
           throw new Error('未能取得可靠的逐词时间。');
         }
         setTracks((list) => list.map((t) => {

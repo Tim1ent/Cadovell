@@ -3,22 +3,27 @@ import assert from "node:assert/strict";
 import {
   parseLyrics,
   wordIndexAt,
-  lyricCueText,
+  hasWordOnsets,
   paginateLyrics,
   appendLyricWord,
   lyricLayout,
 } from "../src/lyrics.js";
-import { normalizePreferences } from "../src/preferences.js";
+import { startupPreferences, normalizePreferences } from "../src/preferences.js";
 
-test("fallback cues display only the original line or segments that have started", () => {
-  const line = parseLyrics("[00:02]paper lantern\n[00:08]river echoes");
-  const cueAt = (result, time) => lyricCueText(result.words, wordIndexAt(result.words, time));
-  assert.equal(cueAt(line, 1.999), "");
-  assert.equal(cueAt(line, 2), "paper lantern");
-  assert.equal(cueAt(line, 8), "river echoes");
-  const segments = parseLyrics("[00:02]<00:02>paper lantern <00:04>drifts away");
-  assert.equal(cueAt(segments, 3.999), "paper lantern");
-  assert.equal(cueAt(segments, 4), "paper lantern drifts away");
+test("only independent word onsets reach the player", () => {
+  for(const text of ["[00:02]paper lantern", "[00:02]<00:02>paper lantern <00:04>drifts away", "[00:02]<00:02>one <00:02>two", "[00:02]天空下着雨"]) {
+    assert.equal(hasWordOnsets(parseLyrics(text).words),false);
+  }
+  assert.equal(hasWordOnsets([{time:1,text:"one two"}]),false);
+  const {words}=parseLyrics("[00:02]<00:02>paper <00:04>lantern");
+  assert.equal(hasWordOnsets(words),true);
+  assert.equal(wordIndexAt(words,3.99),0);
+  assert.equal(wordIndexAt(words,4),1);
+});
+test("startup caps loud settings without overriding mute or later changes",()=>{
+  for(const [volume,want] of [[1,.15],[.6,.15],[undefined,.15],[0,0],[.06,.06]])
+    assert.equal(startupPreferences({volume}).volume,want);
+  assert.equal(normalizePreferences({volume:.9}).volume,.9);
 });
 
 test("word LRC keeps exact word timestamps, verse breaks and no early reveals", () => {

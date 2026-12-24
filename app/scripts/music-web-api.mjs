@@ -73,7 +73,7 @@ async function status(session) {
     lists:session.lists.map(({id,name,saved,count})=>({id,name,saved,count}))};
 }
 
-async function play(session,id) {
+async function play(session,id,volume) {
   if(!session.ids.has(id)) throw Error('请先打开这首歌所在的歌单。');
   const closing=stop(session);
   const {page,provider,players}=session;
@@ -86,6 +86,16 @@ async function play(session,id) {
   const tab=await context.newPage();
   if(players!==session.players) {await tab.close();return;}
   players.add(tab);
+  await tab.addInitScript(level => {
+    const proto=HTMLMediaElement.prototype, play=proto.play, seen=new WeakSet();
+    function apply(media) {
+      if (seen.has(media)) return;
+      seen.add(media);
+      media.volume=level;
+    }
+    proto.play=function(...args){apply(this);return Reflect.apply(play,this,args)};
+    document.addEventListener('play',e=>{if(e.target instanceof HTMLMediaElement)apply(e.target)},true);
+  },Number.isFinite(volume)?Math.max(0,Math.min(1,volume)):0.15);
   tab.on('popup',popup=>{
     if(players===session.players) players.add(popup);
     else void popup.close().catch(()=>{});
@@ -237,7 +247,7 @@ export function createMusicWebApi({launch=openBrowser,captureCode=captureLoginCo
       session.readQueue=job.catch(()=>{requests.delete(requestKey);});
       return job;
     }
-    if(action==='play') return play(session,body.id);
+    if(action==='play') return play(session,body.id,body.volume);
     if(['toggle','seek','volume'].includes(action)) {
       const operation=(session.pendingControl||Promise.resolve()).then(()=>control(session,body));
       session.pendingControl=operation.catch(()=>{});

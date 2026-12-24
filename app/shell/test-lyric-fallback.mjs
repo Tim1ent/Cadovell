@@ -1,7 +1,7 @@
 import {_electron,expect} from '@playwright/test'
 import path from 'node:path'
 const packaged=process.argv.includes('--package')
-const app=await _electron.launch({executablePath:path.resolve(packaged?'beta13-auto/win-unpacked/Cadovell.exe':'shell/node_modules/electron/dist/electron.exe'),args:['--mute-audio',...(packaged?[]:[path.resolve('stage/app')])],env:{...process.env,CADOVELL_QA:'1'}})
+const app=await _electron.launch({executablePath:path.resolve(packaged?'beta14-auto/win-unpacked/Cadovell.exe':'shell/node_modules/electron/dist/electron.exe'),args:['--mute-audio',...(packaged?[]:[path.resolve('stage/app')])],env:{...process.env,CADOVELL_QA:'1'}})
 try{
  const p=await app.firstWindow()
  await p.waitForLoadState()
@@ -25,22 +25,23 @@ try{
    source=mode==='plain'?{...line,format:'plain',text:'Silver paper lanterns'}:line
    updated=mode==='upgrade'?{...line,text:'[00:00]<00:00.10>Silver <00:02.00>paper <00:05.00>lanterns'}:source
    requests=failures=0
-   await p.evaluate(()=>{localStorage.clear();localStorage.setItem('pocket:preferences',JSON.stringify({lyricsEnabled:true,lyricsMode:'left'}))})
+   await p.evaluate(()=>{localStorage.clear();localStorage.setItem('pocket:preferences',JSON.stringify({volume:1,lyricsEnabled:true,lyricsMode:'left'}))})
    await p.reload()
    await p.getByRole('button',{name:'导入音乐与管理收藏',exact:true}).click()
    await p.getByLabel('网易云音乐扫码登录').click()
    await p.getByText('测试喜欢',{exact:true}).click()
    await p.locator('.netease-song-list button').first().click()
-   const cue=p.locator('.lyric-fallback-text').first()
-   await expect(cue).toContainText('Silver paper lanterns')
    if(mode!=='plain')await expect.poll(()=>failures).toBeGreaterThan(0)
    await expect.poll(()=>requests).toBeGreaterThan(0)
-   await p.waitForTimeout(300)
-   if(mode==='upgrade')await expect(p.locator('.lyric-word').first()).toHaveText('Silver')
-   else await expect(cue).toContainText('Silver paper lanterns')
-   if(mode==='line'){
+   await expect(p.locator('.lyric-fallback-text')).toHaveCount(0)
+   await expect.poll(()=>p.locator('audio').first().evaluate(a=>a.volume)).toBe(.15)
+   if(mode==='upgrade') await expect(p.locator('.lyric-word').first()).toHaveText('Silver')
+   else {
+     await expect(p.locator('.lyrics-surface').first()).toHaveAttribute('data-timing','pending')
      time=12
-     await expect(cue).toContainText('After the rain')
+     await p.waitForTimeout(500)
+     await expect(p.locator('.lyric-word')).toHaveCount(0)
+     await expect(p.locator('.lyrics-surface').first()).not.toContainText('After the rain')
    }
    console.log('PASS',mode)
  }

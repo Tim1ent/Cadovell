@@ -105,7 +105,7 @@ export function applyLyricColorExample(prefs, colors) {
   return { ...prefs, ...colors, lyricSwatches };
 }
 export const DEFAULT_PREFERENCES = {
-  volume: 0.6,
+  volume: 0.15,
   clicks: true,
   finish: "blue",
   sound: "classic",
@@ -127,13 +127,18 @@ export const DEFAULT_PREFERENCES = {
   lyricsOutlineColor:'#294571',
   lyricsScaleX:1,lyricsScaleY:1,
 };
+export function startupPreferences(stored) {
+  const prefs = normalizePreferences(stored);
+  prefs.volume = Math.min(prefs.volume, DEFAULT_PREFERENCES.volume);
+  return prefs;
+}
 export function normalizePreferences(value) {
   const v = value && typeof value === "object" ? value : {};
   const colors = Object.fromEntries(Object.keys(LYRIC_COLOR_SWATCHES).map(field => [
     field, safeColor(v[field], DEFAULT_PREFERENCES[field]),
   ]));
   return {
-    volume: Number.isFinite(v.volume) ? clamp(v.volume, 0, 1) : 0.6,
+    volume: Number.isFinite(v.volume) ? clamp(v.volume, 0, 1) : DEFAULT_PREFERENCES.volume,
     clicks: v.clicks !== false,
     lyricsEnabled: v.lyricsEnabled === true,
     pureMode:v.pureMode===true,

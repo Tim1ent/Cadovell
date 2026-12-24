@@ -14,7 +14,7 @@ test('legacy and damaged preferences migrate without losing mute or accepting sh
   const legacy=normalizePreferences({clicks:false,volume:.3,dark:true});
   assert.equal(legacy.clicks,false);assert.equal(legacy.sound,'classic');assert.equal(legacy.finish,'blue');
   const damaged=normalizePreferences({volume:Infinity,finish:'missing',sound:'missing',soundVolume:4,rotateKey:'C'});
-  assert.equal(damaged.volume,.6);assert.equal(damaged.finish,'blue');assert.equal(damaged.soundVolume,1);assert.equal(damaged.rotateKey,'R');
+  assert.equal(damaged.volume,.15);assert.equal(damaged.finish,'blue');assert.equal(damaged.soundVolume,1);assert.equal(damaged.rotateKey,'R');
   assert.equal(normalizePreferences({rotateKey:'t'}).rotateKey,'T');
 });
 test('gravity distinguishes either side and upside-down poses while rejecting flat, invalid and ambiguous angles',()=>{

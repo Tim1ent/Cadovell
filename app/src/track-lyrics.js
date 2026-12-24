@@ -1,4 +1,4 @@
-import { parseLyrics, lyricWordParts, normalizeLyricOffset } from "./lyrics.js";
+import { hasWordOnsets, parseLyrics, lyricWordParts, normalizeLyricOffset } from "./lyrics.js";
 import {cleanTimedLyricText,cleanLyricRows,lyricLineContent} from './lyric-content.js';
 export const LYRIC_TIMING_VERSION = 2;
 export const MAX_LYRIC_TEXT = 150000;
@@ -142,6 +142,10 @@ export function attachTrackLyrics(track) {
       source.format === 'json' ? parseAlignedJson(timedText,source.engine) : source.format === "yrc"
         ? parseYrc(timedText)
         : parseLyrics(timedText, track.durationHint || 0);
+    if (parsed.granularity === 'word' && !hasWordOnsets(parsed.words)) {
+      if (source.format === 'json') throw Error('词时间重叠');
+      parsed.granularity = 'segment';
+    }
     return {
       lyricsSource: source,
       lyricsStatus: "ready",
@@ -173,7 +177,8 @@ export function mergeTrackLyrics(current, patch) {
   const protectedLyrics = hasTimedLyrics &&
     ["manual", "sidecar", "embedded", "aligned"].includes(current.lyricsSource?.origin);
   if (
-    protectedLyrics ||
+    (protectedLyrics && !(current.lyrics?.granularity !== "word" && patch.lyrics?.granularity === "word")) ||
+    (current.lyrics?.granularity === "word" && patch.lyrics?.granularity !== "word") ||
     (hasTimedLyrics && !patch.lyrics?.words?.length) ||
     (hasPlainLyrics && !hasReplacement)
   )
@@ -190,13 +195,12 @@ export function lyricTimingLabel(track) {
   if(track.lyrics?.experimental)return `本机逐词试用${track.lyrics.unresolvedWords?` · ${track.lyrics.unresolvedWords}词待复核`:''}`;
   return track.lyrics?.granularity === "word"
     ? "逐词时间同步"
-    : track.lyrics?.granularity === "segment"
-      ? "原歌词 · 分段同步"
-      : "原歌词 · 逐行同步";
+    : "等待逐词时间";
 }
 export function lyricStatusText(track) {
   if (track.lyricsStatus === "loading") return "正在随歌曲获取歌词…";
   if (track.lyrics?.kind === "demo") return "内置排版演示";
+  if (track.lyrics?.words?.length && track.lyrics.granularity !== "word") return track.autoLyricsState?.stage === "error" ? "逐词对齐未完成" : "等待逐词对齐";
   if (track.lyrics?.words?.length) return track.lyrics.filename || "歌词已就绪";
   if (track.lyricsStatus === "instrumental") return "纯音乐，无歌词";
   if (track.lyricsStatus === "untimed")

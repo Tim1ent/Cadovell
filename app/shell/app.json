@@ -1,1 +1,1 @@
-{"name":"cadovell","productName":"Cadovell","main":"main.cjs","version":"0.1.0-beta.14","author":"Cadovell","description":"Cadovell 桌面音乐播放器","private":true,"dependencies":{"playwright-core":"1.64.1","@neteasecloudmusicapienhanced/api":"4.41.1"}}
+{"name":"cadovell","productName":"Cadovell","main":"main.cjs","version":"0.1.0-beta.15","author":"Cadovell","description":"Cadovell 桌面音乐播放器","private":true,"dependencies":{"playwright-core":"1.64.1","@neteasecloudmusicapienhanced/api":"4.41.1"}}

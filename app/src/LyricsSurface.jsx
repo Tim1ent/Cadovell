@@ -4,9 +4,9 @@ import {
   wordIndexAt,
   lyricClock,
   lyricInterlude,
-  lyricCueText,
+  hasWordOnsets,
 } from "./lyrics.js";
-import {cleanLyricRows, cleanTimedLyricText} from './lyric-content.js';
+import {cleanLyricRows} from './lyric-content.js';
 import {emphasisPlan,lyricColorPlan,lyricWordCandidates} from './lyric-emphasis.js';
 import {paginateEmphasizedLyrics} from './lyric-layout.js';
 import {neonMetrics,neonStretch} from './neon-lettering.js';
@@ -42,7 +42,6 @@ export function LyricsSurface({
   flow = false,
   alignEdges = false,
   emptyLabel = "加入这首歌的歌词",
-  untimedText,
   offsetMs = 0,
   granularity = "word",
   processingLabel,
@@ -63,13 +62,12 @@ export function LyricsSurface({
   emphasisBaseSize,
   accent = '#c83245',
 }) {
-  const words=useMemo(()=>cleanLyricRows(rawWords||[]),[rawWords]);
-  const plainText = useMemo(() => untimedText ? cleanTimedLyricText(untimedText).trim() : "", [untimedText]);
-  const hasWordTiming = words.length > 0 && granularity === "word";
-  const coarseTiming = words.length > 0 && !hasWordTiming;
-  const fallbackLabel = coarseTiming
-    ? (granularity === "segment" ? "原歌词 · 分段同步" : "原歌词 · 逐行同步")
-    : plainText ? "原歌词 · 未同步" : "";
+  const words=useMemo(()=>{
+    if(granularity !== 'word') return [];
+    const cleaned=cleanLyricRows(rawWords||[]);
+    return hasWordOnsets(cleaned) ? cleaned : [];
+  },[rawWords,granularity]);
+  const hasWordTiming=words.length>0;
   const hasRtl=useMemo(()=>words.some(w=>rtlLetter.test(w.text)),[words]);
   const candidates = useMemo(() => emphasis && hasWordTiming ? lyricWordCandidates(words) : [], [words, emphasis, hasWordTiming]);
   const wholeWords = useMemo(() => emphasisSelection === 'auto'
@@ -206,11 +204,6 @@ export function LyricsSurface({
     const animation=revealWord(node,reveal,{gap:words[index+1]?.time-words[index].time || .4});
     return ()=>animation?.cancel();
   },[index,words,reveal,playing,hasWordTiming,interlude,offsetMs,audioRef,!!page]);
-  const waitingForCue = interlude && Number.isFinite(words[index]?.end);
-  const cueText = useMemo(() => {
-    if (!coarseTiming) return plainText;
-    return waitingForCue ? "" : lyricCueText(words, index);
-  }, [coarseTiming, index, waitingForCue, words, plainText]);
   const visible = !hasWordTiming || interlude ? []
     : page?.lines.map((line) => line.filter((i) => i <= index)) || [];
   function rowStyle(row, fillWidth, direction) {
@@ -274,24 +267,19 @@ export function LyricsSurface({
       className={`lyrics-surface ${className}`}
       style={surfaceStyle}
       role="region"
-      aria-label={fallbackLabel || "逐词歌词"}
+      aria-label="逐词歌词"
       aria-live="off"
       data-reveal={reveal} data-page-start={page?.start ?? 0}
       data-word-index={index}
-      data-timing={fallbackLabel && !coarseTiming ? "untimed" : granularity}
+      data-timing={hasWordTiming ? 'word' : 'pending'}
       data-offset-ms={offsetMs}
-      data-interlude={coarseTiming ? waitingForCue : interlude}
+      data-interlude={interlude}
       data-emphasis={emphasis&&granularity==='word'}
       data-expanded-emphasis={fillEmphasis||undefined}
       data-scale-x={axisX} data-scale-y={axisY}
     >
       <div ref={ref} className="lyrics-typeset" style={{position:'absolute',left:0,top:0,width:`${100/axisX}%`,height:`${100/axisY}%`,transform:`scale(${axisX},${axisY})`,transformOrigin:'top left'}}>
-      {fallbackLabel ? (
-        <div className="lyric-fallback">
-          <span className="lyric-fallback-label">{fallbackLabel}</span>
-          {cueText && <p className="lyric-fallback-text" style={inkStyle(style?.fontFamily,weight)} dir="auto" tabIndex={0}>{cueText}</p>}
-        </div>
-      ) : !words.length && (processingLabel || automatic) ? (
+      {!words.length && (processingLabel || automatic) ? (
         <p className="lyrics-empty" role="status">{processingLabel || timingActionLabel || (emptyLabel === '纯音乐，无歌词' ? emptyLabel : '正在准备歌词…')}</p>
       ) : words.length ? (
         visible.map((line, row) => {

@@ -127,13 +127,11 @@ export function wordIndexAt(words, time) {
   return lo - 1;
 }
 
-export function lyricCueText(words, index) {
-  if (index < 0 || index >= words.length) return "";
-  let start = index;
-  while (start > 0 && !words[start].breakBefore) start--;
-  let text = "";
-  for (let i = start; i <= index; i++) text = appendLyricWord(text, words[i]);
-  return text;
+// Only independently timed words can be sent to any lyric display.
+export function hasWordOnsets(words) {
+  return !!words?.length && words.every((w,i) => Number.isFinite(w.time) && w.time >= 0 &&
+    (!i || w.time > words[i-1].time) && w.coarseGroup == null &&
+    typeof w.text === 'string' && lyricWordParts(w.text).length === 1);
 }
 
 // Display silence uses supplied word ends; legacy LRC gets a short reading hold.

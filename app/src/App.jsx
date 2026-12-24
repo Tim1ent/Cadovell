@@ -28,7 +28,7 @@ import {
 import {
   FINISHES,
   WHEEL_SOUNDS,
-  normalizePreferences,
+  startupPreferences,
   nextPreset,
   ALL_FONTS as LYRIC_FONTS,
 } from "./preferences.js";
@@ -86,7 +86,7 @@ const firstLoginPreview=new URLSearchParams(location.search).get('first-login')=
 const EMPTY_TRACK={id:'empty',title:'',artist:'',album:'',cover:null,src:null,autoLyrics:false};
 function loadPreferences() {
   try {
-    const value = normalizePreferences(
+    const value = startupPreferences(
       JSON.parse(localStorage.getItem("pocket:preferences")),
     );
     if(new URLSearchParams(location.search).get('ui')==='nano')return {...value,lyricsEnabled:false};
@@ -94,7 +94,7 @@ function loadPreferences() {
       ? { ...value, lyricsEnabled: true }
       : value;
   } catch {
-    return normalizePreferences(null);
+    return startupPreferences(null);
   }
 }
 export function App() {
@@ -362,7 +362,7 @@ export function App() {
   const insideLyrics = lyricsActive && layout.mode === "inside";
   const lyricsWereEnabled=useRef(prefs.lyricsEnabled);
   const externalLyrics = lyricsActive && layout.mode !== "inside";
-  const words = track.lyrics?.words || [];
+  const words = track.lyrics?.granularity === 'word' ? track.lyrics.words : [];
   const selectableWords=useMemo(()=>cleanLyricRows(track.lyrics?.words||[]),[track.lyrics?.words]);
   const wordChoiceKey=useMemo(()=>lyricChoiceKey(track,selectableWords),[track.id,track.title,track.artist,selectableWords]);
   const wordChoice=useMemo(()=>wordChoices.find(v=>v.key===wordChoiceKey)||normalizeWordChoice(),[wordChoices,wordChoiceKey]);
@@ -763,7 +763,7 @@ export function App() {
         webPlayback.current=next;
         setPlaying(false);
         try {
-          const played=await webAccounts.run(next.webProvider,'play',{id:next.remoteId});
+          const played=await webAccounts.run(next.webProvider,'play',{id:next.remoteId,volume:prefs.volume});
           if(!currentRequest() || webPlayback.current!==next)return false;
           if(played?.clock){
             setNotice('');
@@ -1381,14 +1381,11 @@ export function App() {
   const activeFontId=(prefs.followCoverFont && !coverAnalysis?.match?.review && coverAnalysis?.match?.ids[0]) || prefs.lyricsFont;
   const lyricFont = LYRIC_FONTS.find(font => font.id === activeFontId);
   const insideFontScale = activeFontId === 'neon' ? .45 : 1;
-  // Alignment upgrades timing in the background. Never hide an existing lyric
-  // source just because a platform only allows playback in its own player.
   const insideLyricProps = {
     words,
-    untimedText: track.lyricsSource?.format === 'plain' ? track.lyricsSource.text : undefined,
     processingLabel: autoLyricsBusy(track) ? autoLyricsLabel(track) : null,
-    automatic: automaticLyricsEnabled(track),
-    timingActionLabel: autoLyricsLabel(track),
+    automatic: automaticLyricsEnabled(track) || !!track.lyricsSource,
+    timingActionLabel: autoLyricsLabel(track) || (track.lyricsSource && !words.length ? '暂无可用的逐词时间' : null),
     offsetMs: track.lyricOffsetMs || 0,
     granularity: track.lyrics?.granularity || 'word',
     emptyLabel: track.lyricsStatus === 'loading' ? '正在获取歌词…'
@@ -2049,7 +2046,7 @@ export function App() {
               alignmentBackups.current.set(track.id, { source:track.lyricsSource, offset:track.lyricOffsetMs || 0 });
             if (source.origin !== 'aligned') alignmentBackups.current.delete(track.id);
             setTracks((list) => list.map((t) => t.id === track.id ? {
-              ...t, ...attachTrackLyrics({ ...t, lyricsSource: source }), lyricOffsetMs: offset, autoLyrics:false, autoLyricsState:undefined,
+              ...t, ...attachTrackLyrics({ ...t, lyricsSource: source }), lyricOffsetMs: offset, autoLyrics:source.origin!=='aligned', autoLyricsState:undefined,
             } : t));
             setNotice(source.origin === 'aligned' ? '本机对齐已应用，请播放试听。' : '已恢复原歌词时间。');
           }}
