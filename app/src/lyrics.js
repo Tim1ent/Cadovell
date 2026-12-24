@@ -307,7 +307,8 @@ function phoneLyricLayout(width, height, mode, landscape, pureMode) {
   // Keep the toolbar's 70px rail and the logo outside the typesetting area.
   const left = 14;
   const top = pureMode ? 14 : 62;
-  const roomWidth = width - left - (pureMode ? 14 : 90);
+  const horizontalTools = import.meta.env?.MODE==='mobile' && width<=height;
+  const roomWidth = width - left - (pureMode || horizontalTools ? 14 : 90);
   const roomHeight = height - top - 16;
   const deviceWidth = landscape ? 676 : 300;
   const deviceHeight = landscape ? 300 : 676;

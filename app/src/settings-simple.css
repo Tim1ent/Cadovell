@@ -113,3 +113,12 @@ html,body,#root,#root *{-webkit-user-select:none;user-select:none}
 .cover-crop span{position:absolute;pointer-events:none;border:1px solid white;box-shadow:0 0 0 999px #0007}
 .cover-match-sample small{line-height:1.55}
 .cover-match .cover-match-sample strong{white-space:normal;overflow-wrap:anywhere}
+
+.mobile-files p{font-size:12px;line-height:1.6;margin:8px 0;color:#bfc2c4}
+
+@media (max-width:649px) and (orientation:portrait){
+  main.app[data-mobile] .page-header{left:14px;right:10px;top:12px}
+  main.app[data-mobile] .page-tools{gap:0;flex-direction:row}
+  main.app[data-mobile] .page-tools button{width:clamp(32px,10.5vw,44px);height:44px}
+  main.app[data-mobile] .device-frame{transition-duration:.42s}
+}

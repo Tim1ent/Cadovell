@@ -27,7 +27,7 @@ export function useDesktopFloating(snapshot, onCommand, auto) {
   useEffect(() => {
     alive.current = true;
     const controller = new AbortController();
-    if (window.top === window && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)) {
+    if (import.meta.env?.MODE!=='mobile' && window.top === window && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)) {
       fetch(DESKTOP_FLOATING_API + 'status', { signal: controller.signal })
         .then(response => response.ok ? response.json() : null)
         .then(data => { if (!controller.signal.aborted) setSupported(data?.available === true); })

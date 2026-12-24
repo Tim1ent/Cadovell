@@ -11,7 +11,7 @@ export function useSavedAudio(tracks, setTracks) {
     jobs.current.clear();
   }, []);
   useEffect(() => {
-    if (!hasTracks) return;
+    if (import.meta.env?.MODE==='mobile'||!hasTracks) return;
     const controller = new AbortController();
     fetch('/api/music/cache/status', {signal: AbortSignal.any([controller.signal, AbortSignal.timeout(3000)])})
       .then(async response => response.ok && (await response.json()).available === true)

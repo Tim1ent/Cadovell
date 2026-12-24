@@ -18,3 +18,7 @@ createRoot(document.getElementById("root")).render(
     <EngineSetup />
   </React.StrictMode>,
 );
+
+if(import.meta.env.MODE==='mobile' && 'serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(e=>console.warn('Cadovell offline',e))
+}

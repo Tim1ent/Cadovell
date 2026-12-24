@@ -1,6 +1,7 @@
 import {companionFor,enrichLocalTrack} from './local-lyrics.js'
 import {musicRequest} from './cloud-music.js'
 
+const mobile=import.meta.env?.MODE==='mobile'
 async function library(record) {
  const db=await new Promise((resolve,reject)=>{
   const req=indexedDB.open('cadovell-local-library',1)
@@ -31,8 +32,8 @@ export async function importSongsFromFiles(files,urls,add){
  if(!audio.length)throw Error('请选择音频文件，可同时选择同名 LRC')
  for(const file of audio){
   const id='local:'+JSON.stringify([file.name,file.size,file.lastModified])
-  const meta=await enrichLocalTrack(file,companionFor(file,audio,files),q=>musicRequest('lyrics',q,AbortSignal.timeout(5000)))
-  const record={...meta,id,local:true,autoLyrics:true,file,added:Date.now()}
+  const meta=await enrichLocalTrack(file,companionFor(file,audio,files),mobile?null:q=>musicRequest('lyrics',q,AbortSignal.timeout(5000)))
+  const record={...meta,id,local:true,autoLyrics:!mobile,file,added:Date.now()}
   await library(record)
   add(materialize(record,urls))
  }

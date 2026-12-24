@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {PROVIDER_NAMES} from './cloud-music.js';
 import './web-accounts.css';
 
-const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname) && !!crypto.randomUUID;
+const local=import.meta.env.MODE!=='mobile' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname) && !!crypto.randomUUID;
 const client=local?crypto.randomUUID():null;
 
 export function likedPlaylist(lists) {

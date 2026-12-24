@@ -170,7 +170,7 @@ export function App() {
   const [settingsTab, setSettingsTab] = useState(() =>
     firstLoginPreview || ["#import","#web-music"].includes(location.hash) ? "music" : "appearance",
   );
-  const neteaseConnection=useNeteaseAccount(dialog && settingsTab==='music' &&
+  const neteaseConnection=useNeteaseAccount(import.meta.env.MODE!=='mobile' && dialog && settingsTab==='music' &&
     !['127.0.0.1','localhost','[::1]'].includes(location.hostname));
   const [remoteState, setRemoteState] = useState(null);
   useEffect(()=>{if(dialog||prefs.pureMode)setMixOpen(false);},[dialog,prefs.pureMode]);
@@ -220,6 +220,22 @@ export function App() {
   const track = tracks[active]||EMPTY_TRACK,
     browsed = tracks[selected]||track,
     landscape = orientation === "landscape";
+  useEffect(()=>{
+    if(import.meta.env.MODE!=='mobile'||!hasTrack||!navigator.mediaSession)return;
+    const session=navigator.mediaSession;
+    if(window.MediaMetadata)session.metadata=new MediaMetadata({
+      title:track.title,artist:track.artist,album:track.album,
+      artwork:track.cover?[{src:track.cover}]:[]
+    });
+    const audio=audioRef.current;
+    const controls={
+      play:()=>sourceRef.current===track.id?audio.play().catch(()=>setNotice('轻点播放继续')):startTrack(active,false),
+      pause:()=>audio.pause(),previoustrack:()=>nextTrack(-1),nexttrack:()=>nextTrack(1),
+      seekto:({seekTime})=>{if(Number.isFinite(seekTime)&&audio.readyState)audio.currentTime=seekTime}
+    };
+    for(const [action,handler] of Object.entries(controls))try{session.setActionHandler(action,handler)}catch{}
+    return ()=>{for(const action of Object.keys(controls))try{session.setActionHandler(action,null)}catch{}};
+  },[hasTrack,track.id,track.title,track.artist,track.album,track.cover,active,tracks,songScope,shuffleMode]);
   const webPlayback=useRef(null);
   const webDetails=useRef(new Map());
   const webDetailsBatches=useRef(new Map());
@@ -432,7 +448,7 @@ export function App() {
   );
   const scale = useLyricLayout ? layout.scale : Math.min(
     classicScale,
-    viewport.width < 900 ? (viewport.width - 104) / (landscape ? 676 : 300) : Infinity,
+    import.meta.env.MODE==='mobile' && phonePortrait ? Infinity : viewport.width < 900 ? (viewport.width - 104) / (landscape ? 676 : 300) : Infinity,
   );
   useEffect(() => {
     const resize = () =>
@@ -871,7 +887,7 @@ export function App() {
     a.play().catch((error) => {
       if (error.name === "AbortError" || sourceRef.current !== next.id) return;
       setPlaying(false);
-      setNotice("这首歌暂时无法播放，请尝试其他音频文件。");
+      setNotice(error.name==="NotAllowedError"?"已导入，轻点播放继续":"这首歌暂时无法播放，请尝试其他音频文件。");
     });
   }
   function togglePlayback() {
@@ -1424,6 +1440,7 @@ export function App() {
   return (
     <>
     <main
+      data-mobile={import.meta.env.MODE==="mobile"||undefined}
       onDragStart={e=>{if(!e.target.closest('input,textarea,[contenteditable="true"]'))e.preventDefault();}}
       tabIndex={-1}
       onPointerDownCapture={e=>{if(dialog&&!e.target.closest('.floating-settings')&&dialogRef.current?.contains(document.activeElement))e.currentTarget.focus({preventScroll:true});}}
@@ -1506,7 +1523,7 @@ export function App() {
           style={{
             "--device-scale": scale,
             ...(useLyricLayout ? { left: layout.x, top: layout.y } :
-              viewport.width < 900 ? { left: (viewport.width - 80) / 2 } : {}),
+              import.meta.env.MODE==='mobile' && phonePortrait ? {left:'50%'} : viewport.width < 900 ? { left: (viewport.width - 80) / 2 } : {}),
           }}
           data-orientation={orientation}
           data-view={view}

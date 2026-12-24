@@ -22,7 +22,8 @@ const TABS = [
   ["controls", "操作"],
 ];
 const LocalAlignment = lazy(() => import('./LocalAlignment.jsx').then(module => ({ default: module.LocalAlignment })));
-const desktop = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+const mobile = import.meta.env.MODE==='mobile';
+const desktop = !mobile && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const SENSOR_COPY = {
   off: "横过来浏览专辑，竖起来回到播放页。",
   requesting: "请在浏览器提示中允许访问。",
@@ -515,7 +516,7 @@ export function PlayerSettings({
               {track.lyricsSource?.origin==='aligned' && track.lyricsSource.referenceSource && (
                 <button type="button" className="lyrics-refetch" onClick={retryAutomaticLyrics}>重新逐词对齐</button>
               )}
-              {(track.provider ||
+              {!mobile && (track.provider ||
                 (track.local && track.artist !== "Local collection")) &&
                 !(
                   track.lyrics?.words?.length &&
@@ -547,7 +548,7 @@ export function PlayerSettings({
               track.lyrics.kind !== "demo" &&
               track.lyrics.granularity !== "word" && (
                 <p className="lyric-timing-note">
-                  {track.autoLyrics
+                  {mobile ? '此歌词只有逐行时间，导入带逐词时间的 LRC 可逐词显示' : track.autoLyrics
                     ? '逐词时间会自动准备并应用。暂不可用时可重试，或展开高级校准。'
                     : '当前来源没有每个词的独立时间。可展开高级校准。'}
                 </p>
@@ -591,9 +592,9 @@ export function PlayerSettings({
                 </div>
               </div>
             )}
-            <details className="lyric-advanced"><summary>高级校准</summary>
+            {!mobile && <details className="lyric-advanced"><summary>高级校准</summary>
               <Suspense fallback={null}><LocalAlignment key={track.id} track={track} src={alignmentSrc} onApply={applyAlignment} backup={alignmentBackup} onMusic={()=>alignmentAudioRef.current?.click()} /></Suspense>
-            </details>
+            </details>}
             </details>}
           </>
         )}
@@ -602,6 +603,10 @@ export function PlayerSettings({
             <label className="desktop-import">＋　导入本地音乐
               <input type="file" multiple accept=".mp3,.flac,.m4a,.wav,.ogg,.opus,.aac,.lrc,.txt" className="file-input" aria-label="选择本地音乐文件" onChange={importFiles}/>
             </label>
+            {mobile ? <div className="mobile-files">
+              <p>音乐保存在本机，可同时选择同名 LRC 歌词</p>
+              {!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) && <p>添加到主屏幕后再导入，方便离线收听</p>}
+            </div> : <>
             <WebAccounts connection={webAccounts} onSelect={onWebSong}/>
             {!webAccounts.local && neteaseConnection.account?.available && <details className="settings-section" open>
               <summary>连接网易云</summary>
@@ -612,6 +617,7 @@ export function PlayerSettings({
               <CloudImport onImport={importRemote} onPlaylist={importPlaylist} active={open}
                 songs={playlistTracks} onPlaySong={playPlaylistSong}/>
             </details>
+            </>}
           </>
         )}
       </section>

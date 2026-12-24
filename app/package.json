@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:mobile": "node scripts/build-mobile.mjs",
     "dev": "vite",
     "build:floating-win": "dotnet publish desktop/floating/Cadovell.Floating.csproj -c Release -r win-x64 --self-contained false -o .local/desktop-floating",
     "build": "vite build && node scripts/prepare-sites-build.mjs",
