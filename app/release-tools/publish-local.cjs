@@ -32,7 +32,9 @@ async function main(){
   check(cfg.repo===repo && cfg.tag===tag && require('../package.json').version===version,'Version or destination mismatch')
   const item=verify(json(file(manifest)),version)
   check(await valid(file(exe),item),'Bad installer')
-  check(fs.readFileSync(file('SHA256SUMS.txt'),'utf8').trim()===item.sha256+'  '+exe,'Bad checksum')
+  const patch='Cadovell-Delta-x64.exe'
+  check(item.delta && newer(version,item.delta.from) && await valid(file(patch),item.delta),'Missing or invalid delta')
+  run(process.execPath,['app/release-tools/verify-update.cjs',dir])
   const current=installed()
   console.log('Installed',current,'Signed',version)
   check(current===version || newer(version,current),'Refusing downgrade')
@@ -48,7 +50,7 @@ async function main(){
   const api=s=>JSON.parse(github('api','repos/'+repo+s))
   check(github('api','user','--jq','.login')==='Tim1ent' && api('').permissions.push,'No publisher access')
   const digest=name=>'sha256:'+require('node:crypto').createHash('sha256').update(fs.readFileSync(file(name))).digest('hex')
-  const assets={[exe]:'sha256:'+item.sha256,[manifest]:digest(manifest),'SHA256SUMS.txt':digest('SHA256SUMS.txt')}
+  const assets={[patch]:'sha256:'+item.delta.sha256,[exe]:'sha256:'+item.sha256,[manifest]:digest(manifest),'SHA256SUMS.txt':digest('SHA256SUMS.txt')}
   const list=api('/releases?per_page=100')
   let rel=list.find(r=>r.tag_name===tag)
   check(!list.some(r=>!r.draft && newer(r.tag_name.slice(1),version)),'Newer release exists')
@@ -82,8 +84,9 @@ async function main(){
   check(complete(rel) && !rel.draft,'Published assets mismatch')
   if(current===version) return console.log('Already installed',version)
   check(await valid(file(exe),item),'Installer changed during upload')
-  execFileSync(file(exe),['/S','--updated','--force-run','/currentuser'],{windowsHide:true,stdio:'ignore'})
-  check(installed()===version,'Local upgrade failed, retry the same release')
+  const usePatch=current===item.delta.from && await valid(file(patch),item.delta)
+  execFileSync(file(usePatch?patch:exe),['/S','--updated','--force-run','/currentuser'],{windowsHide:true,stdio:'ignore'})
+  check(installed()===version,'Local upgrade failed, exit Cadovell from the tray and retry')
   console.log('Published and installed',tag)
 }
 main().catch(err=>{console.error(err.message);process.exitCode=1})

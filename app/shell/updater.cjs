@@ -55,12 +55,19 @@ async function discover(repo,current,fetcher=fetch,key=publicKey){
   const envelope=await json(base+manifest,fetcher,16384)
   return {...verify(envelope,version,key),url:base+asset}
 }
+function chooseUpdate(full,current,failed=false){
+  const d=full.delta
+  if(failed || !d || d.from!==current || !newer(full.version,current) ||
+    !Number.isSafeInteger(d.size) || d.size<=0 || d.size>=full.size ||
+    !/^[0-9a-f]{64}$/.test(d.sha256)) return full
+  return {...d,version:full.version,incremental:true,url:full.url.replace(/Cadovell-Full-x64\.exe$/,'Cadovell-Delta-x64.exe')}
+}
 async function valid(file,item){
   try{return (await fs.promises.stat(file)).size===item.size&&await hash(file)===item.sha256}catch{return false}
 }
 async function download(dir,item,progress=()=>{},fetcher=fetch){
   await fs.promises.mkdir(dir,{recursive:true})
-  const file=path.join(dir,'Cadovell-'+item.version+'.exe')
+  const file=path.join(dir,'Cadovell-'+item.version+(item.incremental?'-delta':'')+'.exe')
   if(await valid(file,item))return file
   const space=await fs.promises.statfs(dir)
   if(space.bavail*space.bsize<item.size+2*1024**3)throw Error('更新空间不足')
@@ -126,15 +133,29 @@ function setup({app,dialog,repo,win,refresh}){
     try{
       if(!ready){
         set('正在检查更新…')
-        const item=await discover(repo,current)
-        if(!item){if(manual)await ask('当前已是最新版本',current);return}
-        if(await ask('发现 Cadovell '+item.version,'完整版约 '+(item.size/1e9).toFixed(2)+' GB，下载期间可以继续听歌。',['后台下载','稍后'])!==0)return
+        const full=await discover(repo,current)
+        if(!full){if(manual)await ask('当前已是最新版本',current);return}
+        const marker=path.join(dir,full.version+'.attempted')
+        const item=chooseUpdate(full,current,fs.existsSync(marker))
+        const summary=item.incremental?'增量包约 '+(item.size/1e6).toFixed(1)+' MB':'完整版约 '+(item.size/1e9).toFixed(2)+' GB'
+        if(await ask('发现 Cadovell '+item.version,summary+'，下载期间可以继续听歌。',['后台下载','稍后'])!==0)return
         set('下载更新 0%')
-        const file=await download(dir,item,p=>{set('下载更新 '+p+'%');win.setProgressBar(p/100)})
+        let file
+        try{
+          file=await download(dir,item,p=>{set('下载更新 '+p+'%');win.setProgressBar(p/100)})
+        }catch(err){
+          if(item.incremental){
+            fs.writeFileSync(marker,'failed')
+            await ask('增量下载未完成','下次检查可选择下载完整包。')
+            return
+          }
+          throw err
+        }
         win.setProgressBar(-1)
         ready={file,item}
       }
       if(await ask('更新已就绪','安装 '+ready.item.version+' 将停止当前播放和音频处理，安装完成后自动重启。',['安装并重启','稍后'])!==0)return
+      if(ready.item.incremental)fs.writeFileSync(path.join(dir,ready.item.version+'.attempted'),'installing')
       await install(ready.file,ready.item)
       app.quit()
     }catch{
@@ -148,7 +169,7 @@ function setup({app,dialog,repo,win,refresh}){
   }
   function schedule(){
     fs.promises.readdir(dir).then(files=>Promise.all(files.filter(f=>{
-      const m=/^Cadovell-([\d.]+(?:-beta\.\d+)?)\.exe(\.part)?$/.exec(f)
+      const m=/^Cadovell-([\d.]+(?:-beta\.\d+)?)(?:-delta)?\.exe(\.part)?$/.exec(f)
       return m&&parts(m[1])&&(m[2]||!newer(m[1],current))
     }).map(f=>fs.promises.rm(path.join(dir,f),{force:true})))).catch(()=>{})
 
@@ -160,4 +181,4 @@ function setup({app,dialog,repo,win,refresh}){
   }
   return ()=>({label,enabled:!busy,click:()=>check(true)})
 }
-module.exports={setup,source,newer,verify,discover,download,valid,install}
+module.exports={chooseUpdate,setup,source,newer,verify,discover,download,valid,install}

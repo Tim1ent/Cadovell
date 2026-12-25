@@ -26,7 +26,27 @@ try {
  }else{
  $dest='cadovell-update.json'
  $file=Get-Item -LiteralPath (Join-Path $Assets 'Cadovell-Full-x64.exe')
- $payload=[ordered]@{product='com.cadovell.player';platform='win32-x64';version=$version;size=$file.Length;sha256=(Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()} | ConvertTo-Json -Compress
+ $info=[ordered]@{product='com.cadovell.player';platform='win32-x64';version=$version;size=$file.Length;sha256=(Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()}
+ $production=git -C $root config --local --get cadovell.releaseDir 2>$null
+ if($production -and (Test-Path $production) -and (Resolve-Path $production).Path -eq (Resolve-Path $Assets).Path){
+   $priorPath=Join-Path $Assets $dest
+   if(Test-Path $priorPath){$previousInfo=(Get-Content $priorPath -Raw | ConvertFrom-Json).payload | ConvertFrom-Json}
+   if($previousInfo.version -eq $version){
+     if($previousInfo.sha256 -ne $info.sha256){throw 'Increment version before changing the installer'}
+     $info.delta=$previousInfo.delta
+   }else{
+     $target=Join-Path $root 'beta14-auto'
+     if((Get-FileHash (Join-Path $target $file.Name)).Hash -ne $info.sha256){throw 'Release and build do not match'}
+     $base=Join-Path $env:LOCALAPPDATA 'Programs/Cadovell'
+     node "$PSScriptRoot/make-delta.cjs" $base "$target/win-unpacked" $Assets
+     if($LASTEXITCODE){throw 'Delta generation failed'}
+     $info.delta=Get-Content (Join-Path $Assets 'delta-meta.json') -Raw | ConvertFrom-Json
+   }
+   $delta=Get-Item (Join-Path $Assets 'Cadovell-Delta-x64.exe')
+   if($delta.Length -ne $info.delta.size -or (Get-FileHash $delta.FullName).Hash -ne $info.delta.sha256){throw 'Delta checksum failed'}
+   @("$($info.sha256)  $($file.Name)","$($info.delta.sha256)  $($delta.Name)") | Set-Content (Join-Path $Assets 'SHA256SUMS.txt') -Encoding utf8
+ }
+ $payload=$info | ConvertTo-Json -Compress
  }
  $old=$null
  $prior=Join-Path $Assets $dest

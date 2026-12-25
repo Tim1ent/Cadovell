@@ -40,3 +40,8 @@ node release-tools/verify-update.cjs beta14-auto
 先提交审核过的源码和版本号，构建完整安装包并生成 SHA256SUMS.txt。仅对上述正式目录执行 sign-update.ps1 签名时，会自动推送当前提交至 main，上传完整安装包、更新清单和校验文件至 GitHub 草稿，核对摘要后发布，再覆盖安装到当前 Windows 账户并重启播放器。Beta 标为预发行版。升级会中断播放，发布前请等待音频处理结束。
 
 在 app 目录执行 node release-tools/publish-local.cjs <正式目录> 可重试已签名的发布。附加 --check 仅核对已发布版本。请保留原签名清单，相同版本和安装包将复用有效签名。关闭自动发布可执行 git config --local --unset cadovell.releaseDir。
+## 增量包与完整包同时发布
+
+在发布电脑上保留上一版 Windows 安装，退出播放器后再签名。签名脚本以当前账户安装目录为基准，比较 beta14-auto/win-unpacked，使用 Windows .NET Framework 4 的 C# 编译器构建独立补丁。只有新版包含的文件会进入比较，未变化内容使用本机副本。签名清单同时记录补丁来源版本、字节数与 SHA-256，旧客户端继续使用完整包。发布后保留同一组资产以便重试。
+
+程序不自动删除旧版遗留文件。若新版必须移除旧组件或更换安装路径，应使用完整安装包。补丁不修改卸载程序和 Windows 应用列表中的版本字段。实际版本以播放器为准。
