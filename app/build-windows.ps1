@@ -1,3 +1,4 @@
+param([switch]$Compact)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 if(!(Test-Path 'stage/engines/Cadovell-CPU-win64-01.zip')){throw 'Missing verified runtime. See WINDOWS.md'}
@@ -27,5 +28,10 @@ if(!(Test-Path $wheel)){
 if((Get-FileHash $wheel).Hash -ne $hash){throw 'DirectML wheel checksum mismatch'}
 Expand-Archive -LiteralPath $wheel -DestinationPath stage/directml -Force
 
-Invoke-BuildStep node @('shell/package.cjs')
+if($Compact){
+ Invoke-BuildStep node @('release-tools/compact-engine.cjs')
+ Invoke-BuildStep node @('shell/package.cjs','--compact')
+}else{
+ Invoke-BuildStep node @('shell/package.cjs')
+}
 

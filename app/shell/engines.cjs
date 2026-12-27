@@ -31,7 +31,7 @@ async function install({manifest,library,folder,progress=()=>{},fetcher=fetch}){
  let done=0
  try{
  for(const [i,part] of packs.entries()){
-  if(!/^Cadovell-(?:AI|CPU)-win64-\d+\.zip$/.test(part.name)||!/^[0-9a-f]{64}$/.test(part.sha256))throw Error('组件清单无效')
+  if(!/^Cadovell-(?:AI|CPU)-win64-\d+\.(?:zip|7z)$/.test(part.name)||!/^[0-9a-f]{64}$/.test(part.sha256))throw Error('组件清单无效')
   const file=path.join(folder||cache,part.name)
   const report=(stage,n=0)=>progress(stage+' '+(i+1)+'/'+packs.length,Math.floor((done+n)*98/total))
   report('校验')
@@ -56,6 +56,13 @@ async function install({manifest,library,folder,progress=()=>{},fetcher=fetch}){
   report('安装',part.size*.8)
   await run(path.join(process.env.SystemRoot,'System32','tar.exe'),['-xf',file,'-C',temp],{windowsHide:true,timeout:1200000})
   done+=part.size
+ }
+ if(manifest.modelDigest){
+  const source=path.join(temp,'lyric2ttml-src/models/tifa/model.pt')
+  const copy=path.join(temp,'lyric2ttml-src/models/tifa/models/tifa/model.pt')
+  if(await hash(source)!==manifest.modelDigest)throw Error('歌词模型校验失败')
+  fs.mkdirSync(path.dirname(copy),{recursive:true})
+  fs.copyFileSync(source,copy,fs.constants.COPYFILE_EXCL)
  }
  if(!present(temp))throw Error('组件不完整')
  progress('检查 Python 与音频引擎',99)
@@ -84,6 +91,7 @@ async function install({manifest,library,folder,progress=()=>{},fetcher=fetch}){
 }
 function register({library,manifest,dialog,window}){
  const bundled=process.resourcesPath&&path.join(process.resourcesPath,'engines')
+ if(bundled&&manifest.legacy&&!fs.existsSync(path.join(bundled,manifest.packs[0].name))&&fs.existsSync(path.join(bundled,manifest.legacy.packs[0].name)))manifest=manifest.legacy
  const included=!!(bundled&&manifest.packs.length&&manifest.packs.every(p=>fs.existsSync(path.join(bundled,p.name))))
  const state={included,busy:false,status:'',percent:0}
  const ready=()=>present(path.join(library,'.local','engines-v2'))||present(path.join(library,'.local'))
@@ -97,7 +105,8 @@ function register({library,manifest,dialog,window}){
     const r=await dialog.showOpenDialog(window(),{properties:['openDirectory'],title:'选择包含所有 Cadovell AI 压缩包的文件夹'})
     if(r.canceled){state.busy=false;return reply()}
     folder=r.filePaths[0]
-    if(!fs.existsSync(path.join(folder,manifest.packs[0].name))&&fs.existsSync(path.join(folder,'Cadovell-AI-win64-01.zip')))selected=require('./gpu.json')
+    if(manifest.legacy&&fs.existsSync(path.join(folder,manifest.legacy.packs[0].name)))selected=manifest.legacy
+    else if(!fs.existsSync(path.join(folder,manifest.packs[0].name))&&fs.existsSync(path.join(folder,'Cadovell-AI-win64-01.zip')))selected=require('./gpu.json')
    }
    state.percent=0;state.status='准备安装'
    install({manifest:selected,library,folder,progress:(status,percent)=>Object.assign(state,{status,percent})})

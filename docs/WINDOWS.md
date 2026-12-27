@@ -38,6 +38,12 @@ node site/preview.cjs 4186
 
 输出位于 beta14-auto。介绍页只监听 127.0.0.1。从仓库根目录执行 git restore --source=origin/gh-pages --worktree -- media 可取回演示资源，移至 app/site/media 后重新构建。未提供 site/media 时构建简洁下载页，有完整演示素材时构建交互站。可用 CADOVELL_INSTALLER 指定本地完整安装包路径。仓库名配置见 [发布说明](RELEASE.md)。
 
+### 无损压缩版
+
+在 app 目录运行 `./build-windows.ps1 -Compact`。构建机需要 7za.exe，可通过环境变量 SEVEN_ZIP 指定路径。构建过程校验原版 ZIP 和两份模型，压缩后用 Windows tar.exe 解包并逐文件比对。输出为 `stage/compact-dist/Cadovell-Compact-x64.exe`，保留原版构建目录。用户端需要支持 7z 和 LZMA2 的系统 tar.exe，无需另装 7-Zip。
+
+运行 `node release-tools/test-compact.cjs` 检查离线引擎和播放器。压缩版的文件摘要与原版不同，发布时需单独生成校验信息，不能直接替换原版更新包。
+
 ## 安装与升级
 
 首次打开安装包，点击「一键安装」后会创建桌面快捷方式并自动打开播放器。默认仅为当前用户安装，首次安装可点「更改位置」。覆盖升级沿用原位置。
