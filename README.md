@@ -6,7 +6,7 @@
 一款让歌词铺满桌面的 Windows 音乐播放器</p>
 
 <p align="center">
-  <a href="https://tim1ent.github.io/Cadovell/"><strong>体验交互官网</strong></a>　·　<a href="https://tim1ent.github.io/Cadovell/Cadovell-Download-beta16-x64.exe"><strong>Windows 续传下载器 ↓</strong></a>　·　<a href="https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.16/Cadovell-Full-x64.exe">完整版直链</a>　·　<a href="https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.14/Cadovell-Runaway-Beat60.mp4">观看宣传片</a>
+  <a href="https://tim1ent.github.io/Cadovell/"><strong>体验交互官网</strong></a>　·　<a href="https://pan.quark.cn/s/7d28e326d718"><strong>国内下载 · 夸克网盘 ↓</strong></a>　·　<a href="https://tim1ent.github.io/Cadovell/Cadovell-Download-beta16-x64.exe"><strong>Windows 续传下载器 ↓</strong></a>　·　<a href="https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.16/Cadovell-Full-x64.exe">完整版直链</a>　·　<a href="https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.14/Cadovell-Runaway-Beat60.mp4">观看宣传片</a>
 </p>
 
 <p align="center"><a href="https://tim1ent.github.io/Cadovell/"><img src="docs/media/01-lyrics.gif" width="100%" alt="逐词歌词演示，点击进入 Cadovell 交互官网"></a></p>
@@ -15,7 +15,9 @@
 
 使用 Beta 15 的用户可从系统托盘退出播放器后运行 [增量补丁](https://github.com/Tim1ent/Cadovell/releases/download/v0.1.0-beta.16/Cadovell-Delta-x64.exe)。从 Beta 16 起，应用内更新会优先选择匹配的补丁。
 
-首次安装可运行 311 KiB 的 Windows 下载器，分段获取 1.17 GB 完整版。中断后重新运行即可继续，文件校验通过后点击「开始安装」。也可用完整版直链。
+国内用户可从[夸克网盘](https://pan.quark.cn/s/7d28e326d718)下载 Beta 16 完整安装包，按夸克页面提示操作。
+
+其他下载方式可运行 311 KiB 的 Windows 下载器，分段获取 1.17 GB 完整版。中断后重新运行即可继续，文件校验通过后点击「开始安装」。也可用完整版直链。
 
 下载器 SHA-256 为 `0276667436d0ae20fe8e29c80dff11dee21b113b603fd0841549bd954760bae6`。
 

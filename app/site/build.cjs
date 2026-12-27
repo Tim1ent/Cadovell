@@ -9,7 +9,8 @@ const helperPath=path.resolve(process.env.CADOVELL_DOWNLOADER||'../beta14-auto/C
 const canResume=!!cfg.repo&&fs.existsSync(helperPath)&&fs.readFileSync(helperPath).includes(Buffer.from(installer,'utf16le'))
 function links(html){
   const text=html.replaceAll('__INSTALLER__',installer).replaceAll('Cadovell-Download-beta16-x64.exe',helper)
-  return canResume?text:text.replace(/<span class="downloadOptions">.*?<\/span>/g,'<a class="open" href="'+installer+'">下载 Windows 完整版 ↓</a>').replace(' · 可断点续传','')
+  if(cfg.tag!=='v0.1.0-beta.16'||!cfg.repo)return text.replace(/<span class="downloadOptions">.*?<\/span>/g,'<a class="open" href="'+installer+'">下载 Windows 完整版 ↓</a>').replace(' · Beta 16 · 可断点续传','')
+  return canResume?text:text.replace(/<a href="[^"]+" download>续传下载器<\/a> · /g,'').replace(' · 可断点续传','')
 }
 const app=links(['start.jsx','surface.jsx','motion.jsx','timeline.jsx'].map(f=>fs.readFileSync(f,'utf8')).join('\n'))
 if(!app.includes(installer)||app.includes('127.0.0.1:4174'))throw Error('Incorrect download target')
