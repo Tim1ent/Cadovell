@@ -288,3 +288,5 @@ main:not(.tall) .frame[data-scene="10"] .place{top:158px!important}
 .with-wallpaper .desktop{background-image:url(media/bliss.webp)}
 .frame:not(.onstage){content-visibility:hidden}
 .flow-display[hidden]{display:none}
+
+.downloadOptions{position:relative;display:inline-flex;justify-content:center}.downloadOptions .directDownload{position:absolute;top:calc(100% + 5px);padding:4px 0;font:13px dm,cn,sans-serif;white-space:nowrap;color:inherit;text-decoration:none}.directDownload:hover{text-decoration:underline}.tall .downloadOptions .directDownload{font-size:18px}.tall .downloadOptions .open:after{inset:-16px 0 0}

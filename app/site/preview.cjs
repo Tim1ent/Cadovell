@@ -13,7 +13,7 @@ http.createServer((req,res)=>{
  const match=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/)
  const start=match?Number(match[1]):0,end=match?.[2]?Math.min(Number(match[2]),size-1):size-1
  if(start>=size||end<start)return fail(416)
- res.writeHead(match?206:200,{'Content-Type':types[ext],'Content-Length':end-start+1,'Accept-Ranges':'bytes','Cache-Control':'no-cache',...(match?{'Content-Range':'bytes '+start+'-'+end+'/'+size}:{}),...(ext==='.exe'?{'Content-Disposition':'attachment; filename="Cadovell-Full-x64.exe"'}:{})})
+ res.writeHead(match?206:200,{'Content-Type':types[ext],'Content-Length':end-start+1,'Accept-Ranges':'bytes','Cache-Control':'no-cache',...(match?{'Content-Range':'bytes '+start+'-'+end+'/'+size}:{}),...(ext==='.exe'?{'Content-Disposition':'attachment; filename="'+path.basename(f)+'"'}:{})})
  if(req.method==='HEAD')return res.end()
  const stream=fs.createReadStream(f,{start,end})
  res.on('close',()=>stream.destroy());stream.on('error',()=>res.destroy()).pipe(res)
